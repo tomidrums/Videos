@@ -7,7 +7,7 @@
     "audio": "node scripts/generate-audio.mjs",
     "studio": "npm run audio && remotion studio",
     "render": "npm run audio && remotion render RitmoDisco out/ritmo-disco.mp4",
-    "atlantic": "node scripts/atlantic-audio.mjs && remotion render AtlanticPvP out/atlantic-raw.mp4 && ffmpeg -y -i out/atlantic-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-promo.mp4"
+    "atlantic": "node scripts/atlantic-audio.mjs && remotion render AtlanticPvP out/atlantic-raw.mp4 && ffmpeg -y -i out/atlantic-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-promo-v2.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.542",

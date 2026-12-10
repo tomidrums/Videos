@@ -25,7 +25,7 @@ export const Captions: React.FC<{top?: number}> = ({top = 1530}) => {
         display: 'flex',
         flexWrap: 'wrap',
         justifyContent: 'center',
-        gap: '6px 20px',
+        gap: '4px 34px',
       }}
     >
       {chunkWords
@@ -40,10 +40,10 @@ export const Captions: React.FC<{top?: number}> = ({top = 1530}) => {
               style={{
                 fontFamily: bodyFont,
                 fontWeight: 900,
-                fontSize: 64,
+                fontSize: 62,
                 textTransform: 'uppercase',
                 color: w.hi ? c.cyan : c.white,
-                WebkitTextStroke: '10px #000',
+                WebkitTextStroke: '9px #000',
                 paintOrder: 'stroke fill',
                 textShadow: '0 6px 0 rgba(0,0,0,0.85)',
                 display: 'inline-block',

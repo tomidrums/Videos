@@ -34,15 +34,21 @@ npm run render   # genera out/ritmo-disco.mp4
 
 Fuentes incluidas: Anton y Montserrat (SIL Open Font License).
 
-## Video: Promo AtlanticPvP (25 s)
+## Video: Promo AtlanticPvP (29 s, con voz)
 
-Composición `AtlanticPvP` (`src/atlantic/`): gancho "El creador de SkylexMC vuelve…", ola + logo,
-skin 3D del dueño saludando, "SE BUSCA STAFF", IP `atlanticpvp.club` y Discord.
-Música y efectos sintetizados en `scripts/atlantic-audio.mjs` (120 BPM, cortes alineados al compás).
+Composición `AtlanticPvP` (`src/atlantic/`): gancho con la skin 3D del dueño ("El creador de SkylexMC vuelve…"),
+ola + logo, suspenso y revelación de **BoxPvP Fútbol** con tomas 3D del estadio, "SE BUSCA STAFF", IP y Discord.
+Subtítulos palabra por palabra sincronizados con la voz (`src/atlantic/timings.ts`).
+
+- **Voz**: Fish Audio (voz `74cb095c…`). Editá `atlantic/guion.json` y al hacer push el workflow
+  `tts-atlantic` regenera `public/atlantic/voz/*.wav` con el secreto `FISH_API_KEY`.
+  Si cambia la voz, ajustá los tiempos de las frases en `timings.ts`.
+- **Música/SFX**: `scripts/atlantic-audio.mjs` (sintetizada, sigue los tiempos de la voz).
+- **Tomas del mapa**: `public/atlantic/map/{a,b,c}.mp4`, renderizadas desde `futbol_final.schem`
+  con three.js (bloques de color + AO + sombras + bloom; sin texturas de Minecraft).
 
 ```bash
-npm run atlantic   # genera out/atlanticpvp-promo.mp4
+npm run atlantic   # genera out/atlanticpvp-promo-v2.mp4
 ```
 
-Logo y skin en `public/atlantic/`. Textos, IP y Discord en `src/atlantic/theme.ts` y `src/atlantic/Scenes.tsx`.
 Fuente pixel: Press Start 2P (SIL OFL).
