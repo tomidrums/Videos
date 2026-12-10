@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = 27.9;
+const DUR = {promo: 27.9, corto: 17.8, staff: 10.1}[process.argv[2] || 'promo'];
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -200,14 +200,9 @@ const waves = (t, len, v) => {
   });
 };
 
-// ---------- arreglo (sigue los tiempos de la voz, ver src/atlantic/timings.ts) ----------
-// Gancho (0–3.6 s): olas, BRAAMs, riser y la ola que barre la pantalla
-waves(0, 3.8, 0.45);
-braam(0.0, 38, 0.9, 1.6);
-braam(1.84, 41, 0.8, 1.2);
-rise(2.6, 1.0, 0.7);
-noiseSweep(3.1, 0.6, 0.9, false);
-
+// ---------- arreglo ----------
+// Modo: promo (por defecto), corto o staff. Los tiempos siguen la voz de cada video.
+const MODE = process.argv[2] || 'promo';
 // Progresión: Dm – Bb – F – C (un acorde por compás de 2 s)
 const prog = [
   {root: 38, chord: [62, 65, 69]},
@@ -237,6 +232,15 @@ const groove = (from, to, {snares = true, arp = true} = {}) => {
     if (arp) for (let k = 0; k < 16 && t0 + k * 0.125 < to - 0.01; k++) pluck(t0 + k * 0.125, c.chord[arpOrder[k % 8]] + (k >= 8 ? 12 : 0), 0.08);
   }
 };
+
+
+if (MODE === 'promo') {
+// Gancho (0–3.6 s): olas, BRAAMs, riser y la ola que barre la pantalla
+waves(0, 3.8, 0.45);
+braam(0.0, 38, 0.9, 1.6);
+braam(1.84, 41, 0.8, 1.2);
+rise(2.6, 1.0, 0.7);
+noiseSweep(3.1, 0.6, 0.9, false);
 
 // Logo (3.6 s)
 boom(3.6, 1.1);
@@ -273,6 +277,45 @@ pop(23.55, 0.4, 1300);
 boom(24.83, 1.1);
 braam(24.83, 38, 0.8, 2.6);
 for (const m of [62, 65, 69, 74]) saw(24.83, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+
+}
+
+if (MODE === 'corto') {
+  // 0 s: "¿Fútbol... en Minecraft?" arranca con todo
+  boom(0, 1.0);
+  braam(0, 38, 0.9, 1.6);
+  clap(0, 0.8);
+  groove(0, 2.0, {snares: false, arp: false});
+  rise(1.2, 0.85, 0.7);
+  // 2.0 s: ¡BoxPvP Fútbol!
+  boom(2.0, 1.2);
+  braam(2.0, 38, 1.0, 2.0);
+  clap(2.0, 0.9);
+  groove(2.0, 16.0);
+  for (const t of [3.33, 6.33, 10.4, 12.1]) {
+    whoosh(t - 0.4, 0.6);
+    for (let i = 0; i < 3; i++) snare(t - 0.19 + i * 0.0625, 0.25 + i * 0.12);
+  }
+  noiseSweep(5.9, 0.6, 0.9, false); // ola antes del logo
+  boom(6.33, 0.9);
+  for (let i = 0; i < 16; i++) tick(13.05 + i * 0.06, 0.25);
+  pop(13.2, 0.4, 1300);
+  boom(15.13, 1.1);
+  braam(15.13, 38, 0.8, 2.4);
+  for (const m of [62, 65, 69, 74]) saw(15.13, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+}
+
+if (MODE === 'staff') {
+  boom(0, 1.0);
+  braam(0, 38, 0.9, 1.6);
+  clap(0, 0.8);
+  groove(0, 7.6);
+  for (const t of [4.81, 5.04, 5.5]) pop(t, 0.35, 700);
+  pop(6.17, 0.3, 1100);
+  boom(7.7, 1.1);
+  braam(7.7, 38, 0.8, 2.2);
+  for (const m of [62, 65, 69, 74]) saw(7.7, 1.8, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+}
 
 // ---------- master: reverb simple, glue, limitador ----------
 const reverb = (buf, mix) => {
@@ -319,5 +362,6 @@ for (let i = 0; i < N; i++) {
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Lr[i] * f)) * 32767), 44 + i * 4);
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Rr[i] * f)) * 32767), 46 + i * 4);
 }
-fs.writeFileSync(path.join(root, 'public/atlantic/music.wav'), data);
-console.log('public/atlantic/music.wav listo');
+const outName = MODE === 'promo' ? 'music.wav' : `music-${MODE}.wav`;
+fs.writeFileSync(path.join(root, 'public/atlantic', outName), data);
+console.log(`public/atlantic/${outName} listo`);

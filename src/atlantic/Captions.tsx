@@ -1,11 +1,13 @@
 import React from 'react';
 import {interpolate, spring, useCurrentFrame} from 'remotion';
 import {bodyFont, c} from './theme';
-import {FPS, WORDS} from './timings';
+import {useWords} from './timing';
+import {FPS} from './timings';
 
 /** Subtítulos palabra por palabra (estilo TikTok): las palabras aparecen al decirse, las clave en celeste. */
 export const Captions: React.FC<{top?: number}> = ({top = 1530}) => {
   const frame = useCurrentFrame();
+  const WORDS = useWords();
   const t = frame / FPS;
   const current = [...WORDS].reverse().find((w) => w.start <= t);
   if (!current) return null;

@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {RitmoDisco, TOTAL_FRAMES} from './RitmoDisco';
 import {FPS} from './theme';
 import {AtlanticPromo, ATLANTIC_FRAMES} from './atlantic/AtlanticPromo';
+import {AtlanticCorto, AtlanticStaff, CORTO_FRAMES, STAFF_FRAMES} from './atlantic/Cortos';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -22,5 +23,7 @@ export const RemotionRoot: React.FC = () => (
     width={1080}
     height={1920}
   />
+  <Composition id="AtlanticCorto" component={AtlanticCorto} durationInFrames={CORTO_FRAMES} fps={30} width={1080} height={1920} />
+  <Composition id="AtlanticStaff" component={AtlanticStaff} durationInFrames={STAFF_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );

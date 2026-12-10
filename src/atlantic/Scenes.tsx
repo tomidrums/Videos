@@ -3,20 +3,16 @@ import {AbsoluteFill, Img, interpolate, OffthreadVideo, random, Sequence, static
 import {PixelIcon, Shockwave, SpinRays} from './Ocean';
 import {Skin3D} from './Skin3D';
 import {blockShadow, bodyFont, c, clamp, DISCORD, flash, IP, pixelFont, pop, shake, titleFont} from './theme';
-import {wordFrame} from './timings';
-
-/** Inicio (cuadro global) de cada escena: los tiempos de la voz son globales. */
-export const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 742, end: 830};
-const local = (scene: keyof typeof AT, word: string, nth = 0) => wordFrame(word, nth) - AT[scene];
+import {useWordAt} from './timing';
 
 const LOGO = staticFile('atlantic/logo.png');
 
-const Flash: React.FC<{hits: number[]; color?: string}> = ({hits, color = '#fff'}) => {
+export const Flash: React.FC<{hits: number[]; color?: string}> = ({hits, color = '#fff'}) => {
   const frame = useCurrentFrame();
   return <AbsoluteFill style={{background: color, opacity: flash(frame, hits), pointerEvents: 'none'}} />;
 };
 
-const Title: React.FC<{
+export const Title: React.FC<{
   children: React.ReactNode;
   size: number;
   color?: string;
@@ -42,7 +38,7 @@ const Title: React.FC<{
 );
 
 /** Texto que entra "golpeando": grande y borroso -> tamaño final. */
-const Slam: React.FC<{at: number; children: React.ReactNode; from?: number}> = ({at, children, from = 2.4}) => {
+export const Slam: React.FC<{at: number; children: React.ReactNode; from?: number}> = ({at, children, from = 2.4}) => {
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const p = pop(frame, at, 30, 13);
@@ -54,15 +50,17 @@ const Slam: React.FC<{at: number; children: React.ReactNode; from?: number}> = (
 
 // ------------------------------------------------------------------ 1. Gancho (con la skin)
 export const Hook: React.FC = () => {
+  const wordAt = useWordAt();
   const frame = useCurrentFrame();
-  const fSky = local('hook', 'SkylexMC');
-  const fVuelve = local('hook', 'llega');
+  const fSky = wordAt('SkylexMC');
+  const fVuelve = wordAt('llega');
   const hits = [0, fSky, fVuelve];
   const glitch = frame >= fVuelve && frame < fVuelve + 12 && frame % 3 === 0 ? (random(`g${frame}`) - 0.5) * 30 : 0;
   const zoom = interpolate(frame, [0, 108], [1, 1.08]);
   const enter = pop(frame, 0, 30, 14);
   const yaw = interpolate(enter, [0, 1], [-320, 0]) + Math.sin(frame / 16) * 22 - 10;
-  const waveAmt = interpolate(frame, [fVuelve - 8, fVuelve, 100, 108], [0, 1, 1, 0], clamp);
+  const waveAt = Math.min(fVuelve, 92);
+  const waveAmt = interpolate(frame, [waveAt - 8, waveAt, 100, 108], [0, 1, 1, 0], clamp);
   const swing = Math.sin(frame / 7) * 10;
   return (
     <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 55%, #0f3470 0%, ${c.deep} 72%)`}}>
@@ -112,6 +110,7 @@ export const Hook: React.FC = () => {
 
 // ------------------------------------------------------------------ 2. Logo
 export const LogoReveal: React.FC = () => {
+  const wordAt = useWordAt();
   const frame = useCurrentFrame();
   const p = pop(frame, 0, 30, 9);
   const scale = interpolate(p, [0, 1], [2.6, 1]);
@@ -161,7 +160,7 @@ export const LogoReveal: React.FC = () => {
           />
         </div>
         <div style={{position: 'absolute', top: 1335, width: '100%', display: 'flex', justifyContent: 'center'}}>
-          <Slam at={local('logo', 'nuevo,')} from={1.8}>
+          <Slam at={wordAt('nuevo,')} from={1.8}>
             <div style={{padding: '14px 40px', borderRadius: 999, background: c.gold, border: '5px solid #fff', fontFamily: titleFont, fontSize: 64, color: '#3a2306', letterSpacing: 2, boxShadow: '0 0 40px rgba(246,196,83,0.7)'}}>
               ABRE MUY PRONTO
             </div>
@@ -176,11 +175,11 @@ export const LogoReveal: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ 3. Modalidad: suspenso -> BoxPvP Fútbol
-const MapClip: React.FC<{name: string}> = ({name}) => (
+export const MapClip: React.FC<{name: string}> = ({name}) => (
   <OffthreadVideo src={staticFile(`atlantic/map/${name}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
 );
 
-const Header: React.FC<{tag?: string; tagAt?: number}> = ({tag, tagAt = 0}) => {
+export const Header: React.FC<{tag?: string; tagAt?: number}> = ({tag, tagAt = 0}) => {
   const frame = useCurrentFrame();
   const p = pop(frame, tagAt, 30, 12);
   return (
@@ -201,6 +200,7 @@ const Header: React.FC<{tag?: string; tagAt?: number}> = ({tag, tagAt = 0}) => {
 };
 
 export const ModeReveal: React.FC = () => {
+  const wordAt = useWordAt();
   const frame = useCurrentFrame();
   const reveal = 78; // 10.5 s
   const dark = interpolate(frame, [0, reveal - 1, reveal], [0.82, 0.62, 0], clamp);
@@ -224,7 +224,7 @@ export const ModeReveal: React.FC = () => {
             <Title size={150}>modalidad</Title>
           </Slam>
           <div style={{height: 40}} />
-          <Slam at={local('mode', 'espera')} from={2}>
+          <Slam at={wordAt('espera')} from={2}>
             <Title size={220} color={q ? c.gold : c.cyan} shadow="#000">
               ???
             </Title>
@@ -233,7 +233,7 @@ export const ModeReveal: React.FC = () => {
       )}
       {frame >= reveal && (
         <div style={{transform: `scale(${scale})`, transformOrigin: '50% 25%'}}>
-          <Header tag={frame >= local('mode', 'Fútbol') ? 'NUEVA MODALIDAD' : undefined} tagAt={local('mode', 'Fútbol')} />
+          <Header tag={frame >= wordAt('Fútbol') ? 'NUEVA MODALIDAD' : undefined} tagAt={wordAt('Fútbol')} />
         </div>
       )}
       <Shockwave at={reveal} color={c.gold} />
@@ -244,6 +244,7 @@ export const ModeReveal: React.FC = () => {
 
 // ------------------------------------------------------------------ 3b. El estadio
 export const Estadio: React.FC = () => {
+  const wordAt = useWordAt();
   return (
     <AbsoluteFill>
       <Sequence durationInFrames={57}>
@@ -253,7 +254,7 @@ export const Estadio: React.FC = () => {
         <MapClip name="c" />
       </Sequence>
       <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.6) 100%)'}} />
-      <Header tag="ESTADIO MUNDIALISTA" tagAt={local('estadio', 'estadio')} />
+      <Header tag="ESTADIO MUNDIALISTA" tagAt={wordAt('estadio')} />
       <Flash hits={[0, 57]} color={c.white} />
     </AbsoluteFill>
   );
@@ -309,10 +310,11 @@ const RoleCard: React.FC<{at: number; icon: 'sword' | 'shield' | 'pick'; label: 
 };
 
 export const Staff: React.FC = () => {
+  const wordAt = useWordAt();
   const frame = useCurrentFrame();
   const pulse = 1 + Math.sin(frame / 3.5) * 0.03;
   const alarm = 0.18 + 0.18 * Math.sin(frame / 4);
-  const ctaAt = local('staff', 'Postulate');
+  const ctaAt = wordAt('Postulate');
   const ctaPop = pop(frame, ctaAt, 30, 10);
   const arrow = Math.sin(frame / 4) * 14;
   return (
@@ -325,7 +327,7 @@ export const Staff: React.FC = () => {
             <Title size={150}>Se busca</Title>
           </Slam>
           <div style={{transform: `scale(${pulse})`}}>
-            <Slam at={local('staff', 'staff:')} from={3}>
+            <Slam at={wordAt('staff')} from={3}>
               <Title size={300} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 16, 'rgba(246,196,83,0.7)')}}>
                 Staff
               </Title>
@@ -333,9 +335,9 @@ export const Staff: React.FC = () => {
           </div>
         </div>
         <div style={{position: 'absolute', top: 900, width: '100%', display: 'flex', justifyContent: 'center', gap: 24}}>
-          <RoleCard at={local('staff', 'mods')} icon="sword" label="MODS" />
-          <RoleCard at={local('staff', 'helpers')} icon="shield" label="HELPERS" />
-          <RoleCard at={local('staff', 'builders')} icon="pick" label="BUILDERS" />
+          <RoleCard at={wordAt('mods')} icon="sword" label="MODS" />
+          <RoleCard at={wordAt('helpers')} icon="shield" label="HELPERS" />
+          <RoleCard at={wordAt('builders')} icon="pick" label="BUILDERS" />
         </div>
         {frame >= ctaAt && (
           <div
@@ -370,8 +372,9 @@ export const Staff: React.FC = () => {
 
 // ------------------------------------------------------------------ 5. IP
 export const IPScene: React.FC = () => {
+  const wordAt = useWordAt();
   const frame = useCurrentFrame();
-  const typeAt = local('ip', 'atlanticpvp.club');
+  const typeAt = wordAt('atlanticpvp.club');
   const chars = Math.max(0, Math.min(IP.length, Math.floor((frame - typeAt) / 1.8) + 1));
   const typed = frame < typeAt ? '' : IP.slice(0, chars);
   const cursor = Math.floor(frame / 8) % 2 === 0 ? '_' : ' ';
@@ -448,7 +451,7 @@ export const IPScene: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ 6. Discord + cierre
-const DiscordMark: React.FC<{size: number}> = ({size}) => (
+export const DiscordMark: React.FC<{size: number}> = ({size}) => (
   <svg width={size} height={size} viewBox="0 0 100 100">
     <path
       d="M20 22 Q50 10 80 22 L88 70 Q72 84 62 84 L57 75 Q50 77 43 75 L38 84 Q28 84 12 70 Z"
@@ -459,7 +462,7 @@ const DiscordMark: React.FC<{size: number}> = ({size}) => (
   </svg>
 );
 
-export const Outro: React.FC = () => {
+export const Outro: React.FC<{extra?: string}> = ({extra}) => {
   const frame = useCurrentFrame();
   const fin = pop(frame, 3, 30, 9);
   const card = pop(frame, 14, 30, 11);
@@ -501,6 +504,13 @@ export const Outro: React.FC = () => {
           <DiscordMark size={90} />
           <div style={{fontFamily: bodyFont, fontWeight: 900, fontSize: 56, color: '#fff'}}>{DISCORD}</div>
         </div>
+        {extra && (
+          <div style={{position: 'absolute', top: 1360, width: '100%', transform: `scale(${pop(frame, 24, 30, 11)})`}}>
+            <Title size={64} color={c.cyan}>
+              {extra}
+            </Title>
+          </div>
+        )}
       </AbsoluteFill>
       <Shockwave at={3} color={c.gold} />
       <Flash hits={[3]} />

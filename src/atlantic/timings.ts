@@ -4,7 +4,7 @@
 export const FPS = 30;
 
 type Phrase = {start: number; end: number; words: string[]};
-type Line = {id: string; at: number; phrases: Phrase[]};
+export type Line = {id: string; at: number; phrases: Phrase[]};
 
 /** Palabra con `*` = resaltada. Con `|n` se fuerza el peso (largo hablado). */
 export const LINES: Line[] = [
@@ -52,10 +52,10 @@ const parse = (w: string) => {
 };
 
 /** Todas las palabras con tiempos absolutos (s) y número de bloque de subtítulo. */
-export const WORDS: Word[] = (() => {
+export const buildWords = (lines: Line[]): Word[] => {
   const out: Word[] = [];
   let chunk = 0;
-  for (const line of LINES) {
+  for (const line of lines) {
     for (const ph of line.phrases) {
       const ws = ph.words.map(parse);
       const total = ws.reduce((a, w) => a + w.weight, 0);
@@ -71,10 +71,6 @@ export const WORDS: Word[] = (() => {
     }
   }
   return out;
-})();
-
-/** Cuadro en que se empieza a decir la palabra n° `index` (base 0) que contiene `match`. */
-export const wordFrame = (match: string, nth = 0) => {
-  const hits = WORDS.filter((w) => w.text.toLowerCase().includes(match.toLowerCase()));
-  return Math.round(hits[nth].start * FPS);
 };
+export const WORDS = buildWords(LINES);
+

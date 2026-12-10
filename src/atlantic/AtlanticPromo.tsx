@@ -2,9 +2,13 @@ import React from 'react';
 import {AbsoluteFill, Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Captions} from './Captions';
 import {Ocean, WaveWipe} from './Ocean';
-import {AT, Estadio, Hook, IPScene, LogoReveal, ModeReveal, Outro, Staff} from './Scenes';
+import {Estadio, Hook, IPScene, LogoReveal, ModeReveal, Outro, Staff} from './Scenes';
+import {SceneAt, VoiceProvider} from './timing';
 import {c, clamp, IP, pixelFont} from './theme';
-import {FPS, LINES} from './timings';
+import {FPS, LINES, WORDS} from './timings';
+
+/** Inicio (cuadro global) de cada escena. */
+const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 742, end: 830};
 
 export const ATLANTIC_FRAMES = AT.end;
 
@@ -27,6 +31,7 @@ const IPBadge: React.FC = () => {
 const span = (a: keyof typeof AT, b: keyof typeof AT) => ({from: AT[a], durationInFrames: AT[b] - AT[a]});
 
 export const AtlanticPromo: React.FC = () => (
+  <VoiceProvider words={WORDS}>
   <AbsoluteFill style={{background: c.deep}}>
     <Audio src={staticFile('atlantic/music.wav')} volume={0.42} />
     {LINES.map((l) => (
@@ -38,28 +43,43 @@ export const AtlanticPromo: React.FC = () => (
       <Ocean />
     </Sequence>
     <Sequence {...span('hook', 'logo')}>
-      <Hook />
+      <SceneAt at={AT.hook}>
+        <Hook />
+      </SceneAt>
     </Sequence>
     <Sequence {...span('logo', 'mode')}>
-      <LogoReveal />
+      <SceneAt at={AT.logo}>
+        <LogoReveal />
+      </SceneAt>
     </Sequence>
     <Sequence {...span('mode', 'estadio')}>
-      <ModeReveal />
+      <SceneAt at={AT.mode}>
+        <ModeReveal />
+      </SceneAt>
     </Sequence>
     <Sequence {...span('estadio', 'staff')}>
-      <Estadio />
+      <SceneAt at={AT.estadio}>
+        <Estadio />
+      </SceneAt>
     </Sequence>
     <Sequence {...span('staff', 'ip')}>
-      <Staff />
+      <SceneAt at={AT.staff}>
+        <Staff />
+      </SceneAt>
     </Sequence>
     <Sequence {...span('ip', 'outro')}>
-      <IPScene />
+      <SceneAt at={AT.ip}>
+        <IPScene />
+      </SceneAt>
     </Sequence>
     <Sequence {...span('outro', 'end')}>
-      <Outro />
+      <SceneAt at={AT.outro}>
+        <Outro />
+      </SceneAt>
     </Sequence>
     <IPBadge />
     <Captions />
     <WaveWipe cover={AT.logo} />
   </AbsoluteFill>
+  </VoiceProvider>
 );
