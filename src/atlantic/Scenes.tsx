@@ -1,8 +1,13 @@
 import React from 'react';
-import {AbsoluteFill, Img, interpolate, random, staticFile, useCurrentFrame, Easing} from 'remotion';
+import {AbsoluteFill, Img, interpolate, OffthreadVideo, random, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {PixelIcon, Shockwave, SpinRays} from './Ocean';
 import {Skin3D} from './Skin3D';
 import {blockShadow, bodyFont, c, clamp, DISCORD, flash, IP, pixelFont, pop, shake, titleFont} from './theme';
+import {wordFrame} from './timings';
+
+/** Inicio (cuadro global) de cada escena: los tiempos de la voz son globales. */
+export const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 780, end: 870};
+const local = (scene: keyof typeof AT, word: string, nth = 0) => wordFrame(word, nth) - AT[scene];
 
 const LOGO = staticFile('atlantic/logo.png');
 
@@ -47,33 +52,58 @@ const Slam: React.FC<{at: number; children: React.ReactNode; from?: number}> = (
   return <div style={{transform: `scale(${scale})`, filter: `blur(${blur}px)`, opacity}}>{children}</div>;
 };
 
-// ------------------------------------------------------------------ 1. Gancho
+// ------------------------------------------------------------------ 1. Gancho (con la skin)
 export const Hook: React.FC = () => {
   const frame = useCurrentFrame();
-  const hits = [0, 30, 60];
-  const glitch = frame >= 60 && frame < 72 && frame % 3 === 0 ? (random(`g${frame}`) - 0.5) * 30 : 0;
-  const zoom = interpolate(frame, [0, 90], [1, 1.12]);
+  const fSky = local('hook', 'SkylexMC');
+  const fVuelve = local('hook', 'vuelve');
+  const hits = [0, fSky, fVuelve];
+  const glitch = frame >= fVuelve && frame < fVuelve + 12 && frame % 3 === 0 ? (random(`g${frame}`) - 0.5) * 30 : 0;
+  const zoom = interpolate(frame, [0, 108], [1, 1.08]);
+  const enter = pop(frame, 0, 30, 14);
+  const yaw = interpolate(enter, [0, 1], [-320, 0]) + Math.sin(frame / 16) * 22 - 10;
+  const waveAmt = interpolate(frame, [fVuelve - 8, fVuelve, 100, 108], [0, 1, 1, 0], clamp);
+  const swing = Math.sin(frame / 7) * 10;
   return (
-    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 50%, #0c2a5a 0%, ${c.deep} 70%)`}}>
-      <AbsoluteFill style={{transform: `${shake(frame, hits, 22)} scale(${zoom})`, justifyContent: 'center', alignItems: 'center', gap: 30}}>
-        <Slam at={0}>
-          <Title size={110} color={c.ice}>
-            El creador de
-          </Title>
-        </Slam>
-        <Slam at={30} from={3}>
-          <Title size={230} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 14, 'rgba(246,196,83,0.6)')}}>
-            SkylexMC
-          </Title>
-        </Slam>
-        <Slam at={60}>
-          <div style={{transform: `translateX(${glitch}px)`}}>
-            <Title size={120}>vuelve con</Title>
-            <Title size={120} color={c.cyan}>
-              algo nuevo...
+    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 55%, #0f3470 0%, ${c.deep} 72%)`}}>
+      <AbsoluteFill style={{transform: `${shake(frame, hits, 20)} scale(${zoom})`}}>
+        <div style={{position: 'absolute', top: 170, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18}}>
+          <Slam at={2}>
+            <Title size={96} color={c.ice}>
+              El creador de
             </Title>
-          </div>
-        </Slam>
+          </Slam>
+          <Slam at={fSky} from={3}>
+            <Title size={200} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 13, 'rgba(246,196,83,0.6)')}}>
+              SkylexMC
+            </Title>
+          </Slam>
+          <Slam at={fVuelve}>
+            <div style={{transform: `translateX(${glitch}px)`}}>
+              <Title size={92} color={c.cyan}>
+                vuelve...
+              </Title>
+            </div>
+          </Slam>
+        </div>
+        {/* foco y plataforma */}
+        <div style={{position: 'absolute', left: 190, top: 700, width: 700, height: 800, background: 'radial-gradient(ellipse at 50% 60%, rgba(80,200,255,0.5), rgba(80,200,255,0) 65%)'}} />
+        <div style={{position: 'absolute', left: 320, top: 1405, width: 440, height: 90, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(56,225,255,0.9), rgba(56,225,255,0.15) 70%, rgba(56,225,255,0))', opacity: enter}} />
+        <div style={{position: 'absolute', left: 540, top: 1450 + (1 - enter) * 700, filter: 'drop-shadow(0 0 18px rgba(120,220,255,0.9)) drop-shadow(0 0 4px #bdf)'}}>
+          <Skin3D
+            s={21}
+            pose={{
+              yaw,
+              pitch: -6,
+              headYaw: Math.sin(frame / 25) * 12,
+              headPitch: -4,
+              rightArm: waveAmt > 0 ? [-15 * waveAmt, 150 * waveAmt + Math.sin(frame / 2.4) * 22 * waveAmt] : [swing, 0],
+              leftArm: [-swing, 0],
+              rightLeg: -swing * 0.6,
+              leftLeg: swing * 0.6,
+            }}
+          />
+        </div>
       </AbsoluteFill>
       <Flash hits={hits} />
     </AbsoluteFill>
@@ -130,17 +160,11 @@ export const LogoReveal: React.FC = () => {
             }}
           />
         </div>
-        <div style={{position: 'absolute', top: 1340, width: '100%'}}>
-          <Slam at={30} from={1.8}>
-            <Title size={96} color={c.white}>
-              Nuevo servidor
-            </Title>
-          </Slam>
-          <div style={{height: 22}} />
-          <Slam at={60} from={1.8}>
-            <Title size={84} color={c.gold} shadow={c.goldDark}>
-              Abre muy pronto
-            </Title>
+        <div style={{position: 'absolute', top: 1335, width: '100%', display: 'flex', justifyContent: 'center'}}>
+          <Slam at={local('logo', 'nuevo,')} from={1.8}>
+            <div style={{padding: '14px 40px', borderRadius: 999, background: c.gold, border: '5px solid #fff', fontFamily: titleFont, fontSize: 64, color: '#3a2306', letterSpacing: 2, boxShadow: '0 0 40px rgba(246,196,83,0.7)'}}>
+              ABRE MUY PRONTO
+            </div>
           </Slam>
         </div>
       </AbsoluteFill>
@@ -151,82 +175,86 @@ export const LogoReveal: React.FC = () => {
   );
 };
 
-// ------------------------------------------------------------------ 3. Dueño (skin)
-export const Owner: React.FC = () => {
+// ------------------------------------------------------------------ 3. Modalidad: suspenso -> BoxPvP Fútbol
+const MapClip: React.FC<{name: string}> = ({name}) => (
+  <OffthreadVideo src={staticFile(`atlantic/map/${name}.mp4`)} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+);
+
+const Header: React.FC<{tag?: string; tagAt?: number}> = ({tag, tagAt = 0}) => {
   const frame = useCurrentFrame();
-  const enter = pop(frame, 0, 30, 14);
-  const yaw = interpolate(enter, [0, 1], [-340, 0]) + Math.sin(frame / 18) * 24 - 8;
-  const y = interpolate(enter, [0, 1], [700, 0]);
-  // saludo con el brazo derecho
-  const waveAmt = interpolate(frame, [30, 40, 85, 95], [0, 1, 1, 0], clamp);
-  const rightArm: [number, number] = [-15 * waveAmt, 150 * waveAmt + Math.sin(frame / 2.4) * 22 * waveAmt];
-  const swing = Math.sin(frame / 7) * 10;
+  const p = pop(frame, tagAt, 30, 12);
+  return (
+    <div style={{position: 'absolute', top: 150, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
+      <Title size={150} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 10, 'rgba(0,0,0,0.6)')}}>
+        BoxPvP
+      </Title>
+      <Title size={118} color={c.white} shadow="#0c3b14" style={{textShadow: blockShadow('#0c3b14', 8, 'rgba(0,0,0,0.6)')}}>
+        Fútbol
+      </Title>
+      {tag && frame >= tagAt && (
+        <div style={{marginTop: 16, transform: `scale(${p})`, padding: '10px 30px', borderRadius: 14, background: c.cyan, fontFamily: bodyFont, fontWeight: 900, fontSize: 44, color: '#04202b', letterSpacing: 1}}>
+          {tag}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export const ModeReveal: React.FC = () => {
+  const frame = useCurrentFrame();
+  const reveal = 78; // 10.5 s
+  const dark = interpolate(frame, [0, reveal - 1, reveal], [0.82, 0.62, 0], clamp);
+  const blur = interpolate(frame, [0, reveal - 1, reveal], [10, 6, 0], clamp);
+  const p = pop(frame, reveal, 30, 9);
+  const scale = interpolate(p, [0, 1], [2.8, 1]);
+  const q = Math.floor(frame / 4) % 2 === 0;
   return (
     <AbsoluteFill>
-      {/* foco */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 140,
-          top: 380,
-          width: 800,
-          height: 1100,
-          background: 'radial-gradient(ellipse at 50% 55%, rgba(80,200,255,0.55), rgba(80,200,255,0) 65%)',
-        }}
-      />
-      <div style={{position: 'absolute', top: 210, width: '100%'}}>
-        <Slam at={6} from={1.8}>
-          <Title size={74} color={c.ice}>
-            Del creador de
-          </Title>
-        </Slam>
-        <div style={{height: 14}} />
-        <Slam at={14} from={2}>
-          <Title size={140} color={c.gold} shadow={c.goldDark}>
-            SkylexMC
-          </Title>
-        </Slam>
-      </div>
-      {/* plataforma */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 290,
-          top: 1290,
-          width: 500,
-          height: 110,
-          borderRadius: '50%',
-          background: 'radial-gradient(closest-side, rgba(56,225,255,0.9), rgba(56,225,255,0.15) 70%, rgba(56,225,255,0))',
-          opacity: enter,
-        }}
-      />
-      <div style={{position: 'absolute', left: 540, top: 1335 + y, filter: 'drop-shadow(0 0 18px rgba(120,220,255,0.9)) drop-shadow(0 0 4px #bdf)'}}>
-        <Skin3D
-          s={24}
-          pose={{
-            yaw,
-            pitch: -6,
-            headYaw: Math.sin(frame / 25) * 12,
-            headPitch: -4,
-            rightArm: waveAmt > 0 ? rightArm : [swing, 0],
-            leftArm: [-swing, 0],
-            rightLeg: -swing * 0.6,
-            leftLeg: swing * 0.6,
-          }}
-        />
-      </div>
-      <div style={{position: 'absolute', top: 1450, width: '100%'}}>
-        <Slam at={45} from={1.8}>
-          <Title size={70}>Ahora dueño de</Title>
-        </Slam>
-        <div style={{height: 14}} />
-        <Slam at={60} from={2}>
-          <Title size={132} color="#8fd0ff" shadow="#0b2d5c" style={{textShadow: blockShadow('#0b2d5c', 8, 'rgba(56,160,255,0.7)')}}>
-            Atlantic PvP
-          </Title>
-        </Slam>
-      </div>
-      <Flash hits={[0]} color={c.cyan} />
+      <AbsoluteFill style={{filter: `blur(${blur}px)`, transform: frame >= reveal ? shake(frame, [reveal], 30) : undefined}}>
+        <MapClip name="a" />
+      </AbsoluteFill>
+      <AbsoluteFill style={{background: `rgba(2,8,21,${dark})`}} />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.6) 100%)'}} />
+      {frame < reveal && (
+        <div style={{position: 'absolute', top: 640, width: '100%'}}>
+          <Slam at={2} from={1.8}>
+            <Title size={110} color={c.ice}>
+              Nueva
+            </Title>
+            <Title size={150}>modalidad</Title>
+          </Slam>
+          <div style={{height: 40}} />
+          <Slam at={local('mode', 'espera')} from={2}>
+            <Title size={220} color={q ? c.gold : c.cyan} shadow="#000">
+              ???
+            </Title>
+          </Slam>
+        </div>
+      )}
+      {frame >= reveal && (
+        <div style={{transform: `scale(${scale})`, transformOrigin: '50% 25%'}}>
+          <Header tag={frame >= local('mode', 'Fútbol') ? 'NUEVA MODALIDAD' : undefined} tagAt={local('mode', 'Fútbol')} />
+        </div>
+      )}
+      <Shockwave at={reveal} color={c.gold} />
+      <Flash hits={[0, reveal]} />
+    </AbsoluteFill>
+  );
+};
+
+// ------------------------------------------------------------------ 3b. El estadio
+export const Estadio: React.FC = () => {
+  return (
+    <AbsoluteFill>
+      <Sequence durationInFrames={57}>
+        <MapClip name="b" />
+      </Sequence>
+      <Sequence from={57}>
+        <MapClip name="c" />
+      </Sequence>
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 32%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.6) 100%)'}} />
+      <Header tag="ESTADIO MUNDIALISTA" tagAt={local('estadio', 'estadio')} />
+      <Flash hits={[0, 57]} color={c.white} />
     </AbsoluteFill>
   );
 };
@@ -260,7 +288,7 @@ const RoleCard: React.FC<{at: number; icon: 'sword' | 'shield' | 'pick'; label: 
   return (
     <div
       style={{
-        width: 300,
+        width: 290,
         height: 300,
         borderRadius: 28,
         background: 'linear-gradient(180deg, rgba(20,60,120,0.95), rgba(6,20,50,0.95))',
@@ -284,7 +312,8 @@ export const Staff: React.FC = () => {
   const frame = useCurrentFrame();
   const pulse = 1 + Math.sin(frame / 3.5) * 0.03;
   const alarm = 0.18 + 0.18 * Math.sin(frame / 4);
-  const ctaPop = pop(frame, 99, 30, 10);
+  const ctaAt = local('staff', 'Postulate');
+  const ctaPop = pop(frame, ctaAt, 30, 10);
   const arrow = Math.sin(frame / 4) * 14;
   return (
     <AbsoluteFill>
@@ -296,28 +325,26 @@ export const Staff: React.FC = () => {
             <Title size={150}>Se busca</Title>
           </Slam>
           <div style={{transform: `scale(${pulse})`}}>
-            <Slam at={6} from={3}>
+            <Slam at={local('staff', 'staff:')} from={3}>
               <Title size={300} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 16, 'rgba(246,196,83,0.7)')}}>
                 Staff
               </Title>
             </Slam>
           </div>
         </div>
-        <div style={{position: 'absolute', top: 920, width: '100%', display: 'flex', justifyContent: 'center', gap: 34}}>
-          <RoleCard at={45} icon="sword" label="MODS" />
-          <RoleCard at={60} icon="shield" label="HELPERS" />
+        <div style={{position: 'absolute', top: 900, width: '100%', display: 'flex', justifyContent: 'center', gap: 24}}>
+          <RoleCard at={local('staff', 'mods')} icon="sword" label="MODS" />
+          <RoleCard at={local('staff', 'helpers')} icon="shield" label="HELPERS" />
+          <RoleCard at={local('staff', 'builders')} icon="pick" label="BUILDERS" />
         </div>
-        <div style={{position: 'absolute', top: 1254, width: '100%', display: 'flex', justifyContent: 'center'}}>
-          <RoleCard at={75} icon="pick" label="BUILDERS" />
-        </div>
-        {frame >= 99 && (
+        {frame >= ctaAt && (
           <div
             style={{
               position: 'absolute',
-              top: 1600,
-              left: 90,
-              width: 900,
-              padding: '26px 0',
+              top: 1270,
+              left: 70,
+              width: 940,
+              padding: '24px 0',
               borderRadius: 999,
               background: c.discord,
               border: '5px solid #fff',
@@ -325,12 +352,12 @@ export const Staff: React.FC = () => {
               textAlign: 'center',
               fontFamily: bodyFont,
               fontWeight: 900,
-              fontSize: 50,
+              fontSize: 54,
               color: '#fff',
               transform: `scale(${ctaPop}) translateY(${arrow * 0.3}px)`,
             }}
           >
-            Postulate en el Discord ⬇
+            {DISCORD}
           </div>
         )}
         <Stripes top={1810} dir={-1} />
@@ -344,11 +371,13 @@ export const Staff: React.FC = () => {
 // ------------------------------------------------------------------ 5. IP
 export const IPScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const chars = Math.max(0, Math.min(IP.length, Math.floor((frame - 12) / 2.1) + 1));
-  const typed = frame < 12 ? '' : IP.slice(0, chars);
+  const typeAt = local('ip', 'atlanticpvp.club');
+  const chars = Math.max(0, Math.min(IP.length, Math.floor((frame - typeAt) / 2.55) + 1));
+  const typed = frame < typeAt ? '' : IP.slice(0, chars);
   const cursor = Math.floor(frame / 8) % 2 === 0 ? '_' : ' ';
   const card = pop(frame, 4, 30, 14);
-  const big = pop(frame, 48, 30, 9);
+  const bigAt = typeAt + 42;
+  const big = pop(frame, bigAt, 30, 9);
   const glow = 0.5 + 0.5 * Math.sin(frame / 5);
   return (
     <AbsoluteFill>
@@ -388,11 +417,11 @@ export const IPScene: React.FC = () => {
         </div>
         <svg width={60} height={50} viewBox="0 0 12 10" shapeRendering="crispEdges">
           {[0, 1, 2, 3, 4].map((i) => (
-            <rect key={i} x={i * 2.4} y={8 - i * 2} width={2} height={2 + i * 2} fill={frame > 40 + i * 2 ? '#3ce24a' : '#3a3a3a'} />
+            <rect key={i} x={i * 2.4} y={8 - i * 2} width={2} height={2 + i * 2} fill={frame > bigAt - 8 + i * 2 ? '#3ce24a' : '#3a3a3a'} />
           ))}
         </svg>
       </div>
-      {frame >= 48 && (
+      {frame >= bigAt && (
         <div style={{position: 'absolute', top: 920, width: '100%', textAlign: 'center', transform: `scale(${big})`}}>
           <div
             style={{
@@ -432,66 +461,49 @@ const DiscordMark: React.FC<{size: number}> = ({size}) => (
 
 export const Outro: React.FC = () => {
   const frame = useCurrentFrame();
-  const card = pop(frame, 6, 30, 11);
-  const fin = pop(frame, 60, 30, 9);
-  const cardOut = interpolate(frame, [54, 62], [1, 0.62], {...clamp, easing: Easing.in(Easing.cubic)});
-  const cardY = interpolate(frame, [54, 62], [0, 470], {...clamp, easing: Easing.in(Easing.cubic)});
+  const fin = pop(frame, 3, 30, 9);
+  const card = pop(frame, 14, 30, 11);
   const bob = Math.sin(frame / 10) * 8;
   return (
     <AbsoluteFill>
-      {frame >= 60 && (
-        <>
-          <div style={{position: 'absolute', left: 540, top: 640}}>
-            <SpinRays color="rgba(246,196,83,0.5)" size={1500} opacity={0.6} />
-          </div>
-          <div style={{position: 'absolute', left: 240, top: 290 + bob, width: 600, height: 600, transform: `scale(${fin})`}}>
-            <Img src={LOGO} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.7))'}} />
-          </div>
-          <div style={{position: 'absolute', top: 930, width: '100%', transform: `scale(${fin})`}}>
-            <Title size={150} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 12, 'rgba(246,196,83,0.6)')}}>
-              ¡Te esperamos!
-            </Title>
-            <div style={{height: 26}} />
-            <div style={{fontFamily: pixelFont, fontSize: 40, color: '#fff', textAlign: 'center', textShadow: '4px 4px 0 #06183a'}}>{IP}</div>
-          </div>
-        </>
-      )}
-      {frame < 60 && (
-        <div style={{position: 'absolute', top: 260, width: '100%'}}>
-          <Slam at={0} from={2}>
-            <Title size={120}>Unite al</Title>
-            <Title size={170} color="#aab4ff" shadow="#20297a" style={{textShadow: blockShadow('#20297a', 10, 'rgba(88,101,242,0.8)')}}>
-              Discord
-            </Title>
-          </Slam>
+      <AbsoluteFill style={{transform: shake(frame, [3], 26)}}>
+        <div style={{position: 'absolute', left: 540, top: 500}}>
+          <SpinRays color="rgba(246,196,83,0.5)" size={1500} opacity={0.6} />
         </div>
-      )}
-      <div
-        style={{
-          position: 'absolute',
-          left: 70,
-          top: 760 + cardY,
-          width: 940,
-          padding: '46px 0 52px',
-          borderRadius: 40,
-          background: `linear-gradient(180deg, #6f7bff, ${c.discord})`,
-          border: '6px solid #fff',
-          boxShadow: `0 0 70px rgba(88,101,242,0.9)`,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 18,
-          transform: `scale(${card * cardOut})`,
-        }}
-      >
-        <DiscordMark size={150} />
-        <div style={{fontFamily: bodyFont, fontWeight: 900, fontSize: 70, color: '#fff', textShadow: '0 5px 0 rgba(0,0,0,0.3)'}}>{DISCORD}</div>
-        {frame < 54 && (
-          <div style={{fontFamily: bodyFont, fontWeight: 700, fontSize: 40, color: 'rgba(255,255,255,0.9)'}}>Postulaciones de staff abiertas</div>
-        )}
-      </div>
-      <Shockwave at={60} color={c.gold} />
-      <Flash hits={[60]} />
+        <div style={{position: 'absolute', left: 260, top: 200 + bob, width: 560, height: 560, transform: `scale(${fin})`}}>
+          <Img src={LOGO} style={{width: '100%', height: '100%', filter: 'drop-shadow(0 20px 30px rgba(0,0,0,0.7))'}} />
+        </div>
+        <div style={{position: 'absolute', top: 800, width: '100%', transform: `scale(${fin})`}}>
+          <Title size={140} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 12, 'rgba(246,196,83,0.6)')}}>
+            ¡Te esperamos!
+          </Title>
+          <div style={{height: 30}} />
+          <div style={{fontFamily: pixelFont, fontSize: 44, color: '#fff', textAlign: 'center', textShadow: '4px 4px 0 #06183a'}}>{IP}</div>
+        </div>
+        <div
+          style={{
+            position: 'absolute',
+            left: 110,
+            top: 1150,
+            width: 860,
+            padding: '26px 0',
+            borderRadius: 30,
+            background: `linear-gradient(180deg, #6f7bff, ${c.discord})`,
+            border: '5px solid #fff',
+            boxShadow: '0 0 60px rgba(88,101,242,0.9)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 22,
+            transform: `scale(${card})`,
+          }}
+        >
+          <DiscordMark size={90} />
+          <div style={{fontFamily: bodyFont, fontWeight: 900, fontSize: 56, color: '#fff'}}>{DISCORD}</div>
+        </div>
+      </AbsoluteFill>
+      <Shockwave at={3} color={c.gold} />
+      <Flash hits={[3]} />
     </AbsoluteFill>
   );
 };

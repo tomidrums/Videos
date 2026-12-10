@@ -1,4 +1,4 @@
-// Música + efectos para el promo de AtlanticPvP (25 s, 120 BPM), síntesis en JS puro.
+// Música + efectos para el promo de AtlanticPvP (29 s, 120 BPM), síntesis en JS puro.
 // Genera public/atlantic/music.wav (estéreo, 44.1 kHz). Determinístico.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,12 +6,11 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = 25.5;
+const DUR = 29.3;
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
 const BEAT = 0.5; // 120 BPM
-const START = 3.0; // arranca el beat con el logo
 
 let seed = 777;
 const rnd = () => {
@@ -201,81 +200,79 @@ const waves = (t, len, v) => {
   });
 };
 
-// ---------- arreglo ----------
-// Gancho (0–3 s): olas + 3 BRAAMs en Re menor + riser + ola que barre la pantalla
-waves(0, 3.2, 0.5);
-braam(0.0, 38, 1.0, 1.4);
-braam(1.0, 38, 1.0, 1.4);
-braam(2.0, 41, 1.1, 1.2);
-rise(2.0, 1.0, 0.7);
-noiseSweep(2.5, 0.6, 0.9, false); // ola
-
-// Logo (3 s): impacto
-boom(3.0, 1.1);
-braam(3.0, 38, 0.9, 2.0);
-clap(3.0, 0.8);
+// ---------- arreglo (sigue los tiempos de la voz, ver src/atlantic/timings.ts) ----------
+// Gancho (0–3.6 s): olas, BRAAMs, riser y la ola que barre la pantalla
+waves(0, 3.8, 0.45);
+braam(0.0, 38, 0.9, 1.6);
+braam(1.84, 41, 0.8, 1.2);
+rise(2.6, 1.0, 0.7);
+noiseSweep(3.1, 0.6, 0.9, false);
 
 // Progresión: Dm – Bb – F – C (un acorde por compás de 2 s)
 const prog = [
-  {root: 38, chord: [62, 65, 69]}, // Dm
-  {root: 34, chord: [62, 65, 70]}, // Bb
-  {root: 41, chord: [60, 65, 69]}, // F
-  {root: 36, chord: [60, 64, 67]}, // C
+  {root: 38, chord: [62, 65, 69]},
+  {root: 34, chord: [62, 65, 70]},
+  {root: 41, chord: [60, 65, 69]},
+  {root: 36, chord: [60, 64, 67]},
 ];
 const arpOrder = [0, 1, 2, 1, 0, 2, 1, 2];
-const END = 23.0;
-for (let bar = 0; START + bar * 2 < END; bar++) {
-  const t0 = START + bar * 2;
-  const c = prog[bar % 4];
-  const breakdown = t0 >= 9 && t0 < 11; // se vacía antes de "SE BUSCA STAFF"
-  const intro = t0 < 5;
-  // pad
-  for (const m of c.chord) saw(t0, 1.95, m - 12, 0.05, breakdown ? 700 : 1400, 0.1, 0.25, 0.3);
-  for (let b = 0; b < 4; b++) {
-    const tb = t0 + b * BEAT;
-    if (!breakdown || b === 0) {
+const groove = (from, to, {snares = true, arp = true} = {}) => {
+  for (let bar = 0; from + bar * 2 < to - 0.01; bar++) {
+    const t0 = from + bar * 2;
+    const c = prog[bar % 4];
+    const len = Math.min(2, to - t0);
+    for (const m of c.chord) saw(t0, len - 0.05, m - 12, 0.05, 1400, 0.1, 0.25, 0.3);
+    for (let b = 0; b < 4 && t0 + b * BEAT < to - 0.01; b++) {
+      const tb = t0 + b * BEAT;
       kick(tb, 0.95);
       sub(tb + 0.02, 0.45, c.root, 0.32);
       sub(tb + 0.27, 0.2, c.root, 0.22);
-    }
-    if (!breakdown && !intro && (b === 1 || b === 3)) {
-      snare(tb, 0.75);
-      clap(tb, 0.5);
-    }
-    if (!breakdown) {
+      if (snares && (b === 1 || b === 3)) {
+        snare(tb, 0.75);
+        clap(tb, 0.5);
+      }
       hat(tb + 0.25, 0.8, b === 3);
-      if (!intro) hat(tb, 0.45);
+      hat(tb, 0.45);
     }
+    if (arp) for (let k = 0; k < 16 && t0 + k * 0.125 < to - 0.01; k++) pluck(t0 + k * 0.125, c.chord[arpOrder[k % 8]] + (k >= 8 ? 12 : 0), 0.08);
   }
-  // arpegio en semicorcheas
-  if (!intro) {
-    for (let s = 0; s < 16; s++) {
-      const m = c.chord[arpOrder[s % 8]] + (s >= 8 ? 12 : 0);
-      pluck(t0 + s * 0.125, m, breakdown ? 0.05 : 0.08);
-    }
-  }
+};
+
+// Logo (3.6 s)
+boom(3.6, 1.1);
+braam(3.6, 38, 0.9, 2.0);
+clap(3.6, 0.8);
+groove(3.6, 7.9, {arp: false});
+
+// Suspenso (7.9–10.5 s): pad oscuro, tic-tac y riser
+for (const m of [50, 53, 57]) saw(7.9, 2.5, m, 0.05, 600, 0.12, 0.4, 0.2);
+sub(7.9, 2.5, 26, 0.25);
+for (let i = 0; i < 10; i++) tick(7.95 + i * 0.25, 0.22);
+rise(9.2, 1.3, 0.9);
+
+// Revelación BoxPvP Fútbol (10.5 s)
+boom(10.5, 1.2);
+braam(10.5, 38, 1.0, 2.0);
+clap(10.5, 0.9);
+groove(10.5, 26.0);
+// transiciones
+for (const t of [12.9, 14.9, 22.3]) {
+  whoosh(t - 0.4, 0.6);
+  for (let i = 0; i < 3; i++) snare(t - 0.19 + i * 0.0625, 0.25 + i * 0.12);
 }
-// Breakdown -> riser -> impacto en 11 s (SE BUSCA STAFF)
-rise(9.6, 1.4, 0.9);
-boom(11.0, 1.1);
-braam(11.0, 38, 0.8, 1.6);
-// fills de transición
-for (const t of [6.75, 16.75, 20.75]) {
-  whoosh(t - 0.2, 0.6);
-  for (let i = 0; i < 4; i++) snare(t + i * 0.0625, 0.25 + i * 0.12);
-}
-// cartas de roles (pops)
-for (const t of [12.5, 13.0, 13.5]) pop(t, 0.35, 700);
-pop(14.3, 0.3, 1100);
-// tipeo de la IP: 17.4 s, 16 caracteres
-for (let i = 0; i < 16; i++) tick(17.4 + i * 0.07, 0.25);
-pop(18.6, 0.4, 1300);
-// Discord
-pop(21.2, 0.4, 1000);
+// STAFF (16.8 s)
+boom(16.8, 0.9);
+noiseSweep(16.4, 0.5, 0.7, true);
+// cartas de roles: mods, helpers, builders
+for (const t of [18.76, 19.06, 19.67]) pop(t, 0.35, 700);
+pop(20.57, 0.3, 1100);
+// tipeo de la IP
+for (let i = 0; i < 16; i++) tick(23.6 + i * 0.085, 0.25);
+pop(25.0, 0.4, 1300);
 // Final: impacto y cola
-boom(23.0, 1.0);
-braam(23.0, 38, 0.8, 2.4);
-for (const m of [62, 65, 69, 74]) saw(23.0, 1.6, m - 12, 0.05, 900, 0.1, 0.05, 0.8);
+boom(26.0, 1.1);
+braam(26.0, 38, 0.8, 2.6);
+for (const m of [62, 65, 69, 74]) saw(26.0, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
 
 // ---------- master: reverb simple, glue, limitador ----------
 const reverb = (buf, mix) => {
