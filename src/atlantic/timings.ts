@@ -33,9 +33,11 @@ export const LINES: Line[] = [
     {start: 3.57, end: 4.8, words: ['Postulate', 'en', 'nuestro', 'Discord.*']},
   ]},
   {id: '07_ip', at: 22.5, phrases: [
-    {start: 0, end: 0.92, words: ['Entrá', 'con', 'la', 'IP:*|4']},
-    {start: 1.15, end: 2.1, words: ['atlanticpvp.club*|10']},
-    {start: 2.3, end: 2.82, words: ['¡Te', 'esperamos!*']},
+    {start: 0, end: 0.85, words: ['Entrá', 'con', 'la', 'IP:*|4']},
+    {start: 0.9, end: 2.61, words: ['atlanticpvp.club*|10']},
+  ]},
+  {id: '08_fin', at: 24.75, phrases: [
+    {start: 0.15, end: 0.93, words: ['¡Te', 'esperamos!*']},
   ]},
 ];
 

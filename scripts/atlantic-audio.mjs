@@ -267,8 +267,8 @@ noiseSweep(16.4, 0.5, 0.7, true);
 for (const t of [19.01, 19.22, 19.65]) pop(t, 0.35, 700);
 pop(20.37, 0.3, 1100);
 // tipeo de la IP
-for (let i = 0; i < 16; i++) tick(23.65 + i * 0.06, 0.25);
-pop(23.8, 0.4, 1300);
+for (let i = 0; i < 16; i++) tick(23.4 + i * 0.06, 0.25);
+pop(23.55, 0.4, 1300);
 // Final: impacto y cola
 boom(24.83, 1.1);
 braam(24.83, 38, 0.8, 2.6);
