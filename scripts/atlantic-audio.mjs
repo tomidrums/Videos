@@ -1,0 +1,326 @@
+// Música + efectos para el promo de AtlanticPvP (25 s, 120 BPM), síntesis en JS puro.
+// Genera public/atlantic/music.wav (estéreo, 44.1 kHz). Determinístico.
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SR = 44100;
+const DUR = 25.5;
+const N = Math.ceil(DUR * SR);
+const L = new Float32Array(N);
+const R = new Float32Array(N);
+const BEAT = 0.5; // 120 BPM
+const START = 3.0; // arranca el beat con el logo
+
+let seed = 777;
+const rnd = () => {
+  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+  return (seed / 0x7fffffff) * 2 - 1;
+};
+const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+/** Suma una voz; fn(x, i) -> [l, r] o número (mono). */
+const add = (t, len, fn) => {
+  const s0 = Math.floor(t * SR);
+  const n = Math.floor(len * SR);
+  for (let i = 0; i < n && s0 + i < N; i++) {
+    if (s0 + i < 0) continue;
+    const v = fn(i / SR, i);
+    if (typeof v === 'number') {
+      L[s0 + i] += v;
+      R[s0 + i] += v;
+    } else {
+      L[s0 + i] += v[0];
+      R[s0 + i] += v[1];
+    }
+  }
+};
+
+// ---------- instrumentos ----------
+const kick = (t, v = 1) => {
+  let ph = 0;
+  add(t, 0.5, (x) => {
+    const f = 42 + 130 * Math.exp(-x * 30);
+    ph += (2 * Math.PI * f) / SR;
+    const click = x < 0.003 ? rnd() * 0.5 : 0;
+    return v * (Math.tanh(1.6 * Math.sin(ph)) * Math.exp(-x * 6.5) + click);
+  });
+};
+const snare = (t, v = 1) => {
+  let lp = 0;
+  add(t, 0.35, (x) => {
+    const n = rnd();
+    lp += 0.4 * (n - lp);
+    const noise = (n - lp * 0.5) * Math.exp(-x * 13);
+    const body = Math.sin(2 * Math.PI * 185 * x) * Math.exp(-x * 25) * 0.8;
+    return v * 0.6 * (noise + body);
+  });
+};
+const clap = (t, v = 1) => {
+  for (const d of [0, 0.011, 0.022]) {
+    let prev = 0;
+    add(t + d, 0.25, (x) => {
+      const n = rnd();
+      const hp = n - prev;
+      prev = n;
+      return v * 0.3 * hp * Math.exp(-x * (d === 0.022 ? 14 : 60));
+    });
+  }
+};
+const hat = (t, v = 1, open = false) => {
+  let prev = 0;
+  const pan = 0.25;
+  add(t, open ? 0.25 : 0.06, (x) => {
+    const n = rnd();
+    const hp = n - prev;
+    prev = n;
+    const s = v * 0.22 * hp * Math.exp(-x * (open ? 14 : 70));
+    return [s * (1 - pan), s * (1 + pan)];
+  });
+};
+/** Saw con lowpass de un polo. */
+const saw = (t, len, m, v, cutoff = 1200, detune = 0.12, attack = 0.01, release = 0.15) => {
+  const fs = [midi(m - detune), midi(m + detune)];
+  const ph = [0, 0.3];
+  let lpL = 0;
+  let lpR = 0;
+  const a = 1 - Math.exp((-2 * Math.PI * cutoff) / SR);
+  add(t, len + release, (x) => {
+    ph[0] = (ph[0] + fs[0] / SR) % 1;
+    ph[1] = (ph[1] + fs[1] / SR) % 1;
+    const env = Math.min(1, x / attack) * (x > len ? Math.max(0, 1 - (x - len) / release) : 1);
+    lpL += a * (ph[0] * 2 - 1 - lpL);
+    lpR += a * (ph[1] * 2 - 1 - lpR);
+    return [v * env * lpL, v * env * lpR];
+  });
+};
+const sub = (t, len, m, v) => {
+  const f = midi(m);
+  add(t, len, (x) => {
+    const env = Math.min(1, x / 0.01) * Math.min(1, (len - x) / 0.03);
+    return v * env * Math.tanh(1.3 * Math.sin(2 * Math.PI * f * x));
+  });
+};
+const pluck = (t, m, v) => {
+  const f = midi(m);
+  add(t, 0.35, (x) => {
+    const s = Math.sin(2 * Math.PI * f * x) + 0.35 * Math.sin(4 * Math.PI * f * x) + 0.15 * Math.sin(6 * Math.PI * f * x);
+    const e = v * s * Math.exp(-x * 11);
+    return [e * 0.8, e * 1.2];
+  });
+};
+/** "BRAAM" de tráiler: saws graves detuneados + sub, con el filtro abriéndose. */
+const braam = (t, m, v = 1, len = 1.6) => {
+  for (const [o, dv] of [
+    [0, 1],
+    [12, 0.5],
+    [7, 0.35],
+  ]) {
+    const fs = [midi(m + o - 0.15), midi(m + o + 0.15)];
+    const ph = [0, 0.5];
+    let l1 = 0;
+    let l2 = 0;
+    add(t, len, (x) => {
+      ph[0] = (ph[0] + fs[0] / SR) % 1;
+      ph[1] = (ph[1] + fs[1] / SR) % 1;
+      const cut = 200 + 2200 * Math.exp(-x * 2.5);
+      const a = 1 - Math.exp((-2 * Math.PI * cut) / SR);
+      l1 += a * (ph[0] * 2 - 1 - l1);
+      l2 += a * (ph[1] * 2 - 1 - l2);
+      const env = Math.min(1, x / 0.02) * Math.exp(-x * 1.4);
+      return [v * dv * 0.45 * env * Math.tanh(2 * l1), v * dv * 0.45 * env * Math.tanh(2 * l2)];
+    });
+  }
+  sub(t, len * 0.8, m - 12, v * 0.5);
+};
+/** Golpe de impacto grave con cola. */
+const boom = (t, v = 1) => {
+  let ph = 0;
+  add(t, 2.2, (x) => {
+    const f = 30 + 70 * Math.exp(-x * 9);
+    ph += (2 * Math.PI * f) / SR;
+    const n = rnd() * Math.exp(-x * 20) * 0.6;
+    return v * (Math.sin(ph) * Math.exp(-x * 2.2) + n);
+  });
+};
+/** Ruido que sube (riser) o barrido (whoosh). */
+const noiseSweep = (t, len, v, rising = true) => {
+  let lp = 0;
+  let lp2 = 0;
+  add(t, len, (x) => {
+    const p = x / len;
+    const k = rising ? p : 1 - p;
+    const cut = 300 + 7000 * k * k;
+    const a = 1 - Math.exp((-2 * Math.PI * cut) / SR);
+    const n = rnd();
+    lp += a * (n - lp);
+    lp2 += a * (n * 0.7 - lp2);
+    const env = rising ? Math.pow(p, 1.8) : Math.sin(Math.PI * p);
+    return [v * env * lp, v * env * lp2];
+  });
+};
+const whoosh = (t, v = 0.7) => noiseSweep(t, 0.45, v, true);
+const rise = (t, len, v = 0.6) => {
+  noiseSweep(t, len, v, true);
+  // tono que sube
+  let ph = 0;
+  add(t, len, (x) => {
+    const p = x / len;
+    ph += (2 * Math.PI * (200 + 1400 * p * p)) / SR;
+    return 0.12 * v * p * p * Math.sin(ph);
+  });
+};
+const pop = (t, v = 0.5, f0 = 900) => {
+  let ph = 0;
+  add(t, 0.12, (x) => {
+    ph += (2 * Math.PI * (f0 + 1200 * Math.exp(-x * 60))) / SR;
+    return v * Math.sin(ph) * Math.exp(-x * 40);
+  });
+};
+const tick = (t, v = 0.35) => {
+  let prev = 0;
+  add(t, 0.03, (x) => {
+    const n = rnd();
+    const hp = n - prev;
+    prev = n;
+    return v * hp * Math.exp(-x * 220) + v * 0.6 * Math.sin(2 * Math.PI * 2400 * x) * Math.exp(-x * 300);
+  });
+};
+/** Olas: ruido grave filtrado con envolvente lenta. */
+const waves = (t, len, v) => {
+  let lp = 0;
+  let lp2 = 0;
+  add(t, len, (x) => {
+    const e = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.35 * x - 1.5);
+    const a = 1 - Math.exp((-2 * Math.PI * (300 + 900 * e)) / SR);
+    lp += a * (rnd() - lp);
+    lp2 += a * (rnd() - lp2);
+    const fade = Math.min(1, x / 0.5) * Math.min(1, (len - x) / 0.5);
+    return [v * fade * e * lp, v * fade * e * lp2];
+  });
+};
+
+// ---------- arreglo ----------
+// Gancho (0–3 s): olas + 3 BRAAMs en Re menor + riser + ola que barre la pantalla
+waves(0, 3.2, 0.5);
+braam(0.0, 38, 1.0, 1.4);
+braam(1.0, 38, 1.0, 1.4);
+braam(2.0, 41, 1.1, 1.2);
+rise(2.0, 1.0, 0.7);
+noiseSweep(2.5, 0.6, 0.9, false); // ola
+
+// Logo (3 s): impacto
+boom(3.0, 1.1);
+braam(3.0, 38, 0.9, 2.0);
+clap(3.0, 0.8);
+
+// Progresión: Dm – Bb – F – C (un acorde por compás de 2 s)
+const prog = [
+  {root: 38, chord: [62, 65, 69]}, // Dm
+  {root: 34, chord: [62, 65, 70]}, // Bb
+  {root: 41, chord: [60, 65, 69]}, // F
+  {root: 36, chord: [60, 64, 67]}, // C
+];
+const arpOrder = [0, 1, 2, 1, 0, 2, 1, 2];
+const END = 23.0;
+for (let bar = 0; START + bar * 2 < END; bar++) {
+  const t0 = START + bar * 2;
+  const c = prog[bar % 4];
+  const breakdown = t0 >= 9 && t0 < 11; // se vacía antes de "SE BUSCA STAFF"
+  const intro = t0 < 5;
+  // pad
+  for (const m of c.chord) saw(t0, 1.95, m - 12, 0.05, breakdown ? 700 : 1400, 0.1, 0.25, 0.3);
+  for (let b = 0; b < 4; b++) {
+    const tb = t0 + b * BEAT;
+    if (!breakdown || b === 0) {
+      kick(tb, 0.95);
+      sub(tb + 0.02, 0.45, c.root, 0.32);
+      sub(tb + 0.27, 0.2, c.root, 0.22);
+    }
+    if (!breakdown && !intro && (b === 1 || b === 3)) {
+      snare(tb, 0.75);
+      clap(tb, 0.5);
+    }
+    if (!breakdown) {
+      hat(tb + 0.25, 0.8, b === 3);
+      if (!intro) hat(tb, 0.45);
+    }
+  }
+  // arpegio en semicorcheas
+  if (!intro) {
+    for (let s = 0; s < 16; s++) {
+      const m = c.chord[arpOrder[s % 8]] + (s >= 8 ? 12 : 0);
+      pluck(t0 + s * 0.125, m, breakdown ? 0.05 : 0.08);
+    }
+  }
+}
+// Breakdown -> riser -> impacto en 11 s (SE BUSCA STAFF)
+rise(9.6, 1.4, 0.9);
+boom(11.0, 1.1);
+braam(11.0, 38, 0.8, 1.6);
+// fills de transición
+for (const t of [6.75, 16.75, 20.75]) {
+  whoosh(t - 0.2, 0.6);
+  for (let i = 0; i < 4; i++) snare(t + i * 0.0625, 0.25 + i * 0.12);
+}
+// cartas de roles (pops)
+for (const t of [12.5, 13.0, 13.5]) pop(t, 0.35, 700);
+pop(14.3, 0.3, 1100);
+// tipeo de la IP: 17.4 s, 16 caracteres
+for (let i = 0; i < 16; i++) tick(17.4 + i * 0.07, 0.25);
+pop(18.6, 0.4, 1300);
+// Discord
+pop(21.2, 0.4, 1000);
+// Final: impacto y cola
+boom(23.0, 1.0);
+braam(23.0, 38, 0.8, 2.4);
+for (const m of [62, 65, 69, 74]) saw(23.0, 1.6, m - 12, 0.05, 900, 0.1, 0.05, 0.8);
+
+// ---------- master: reverb simple, glue, limitador ----------
+const reverb = (buf, mix) => {
+  const out = new Float32Array(buf.length);
+  const combs = [1557, 1617, 1491, 1422].map((d) => ({d, b: new Float32Array(d), i: 0, lp: 0}));
+  for (let n = 0; n < buf.length; n++) {
+    let s = 0;
+    for (const c of combs) {
+      const y = c.b[c.i];
+      c.lp = y * 0.6 + c.lp * 0.4;
+      c.b[c.i] = buf[n] + c.lp * 0.78;
+      c.i = (c.i + 1) % c.d;
+      s += y;
+    }
+    out[n] = buf[n] + (s / combs.length) * mix;
+  }
+  return out;
+};
+const Lr = reverb(L, 0.25);
+const Rr = reverb(R, 0.25);
+let peak = 0;
+for (let i = 0; i < N; i++) {
+  Lr[i] = Math.tanh(Lr[i] * 0.9);
+  Rr[i] = Math.tanh(Rr[i] * 0.9);
+  peak = Math.max(peak, Math.abs(Lr[i]), Math.abs(Rr[i]));
+}
+const g = 0.89 / peak;
+const fadeOut = (i) => Math.min(1, (N - i) / (SR * 0.8));
+const data = Buffer.alloc(44 + N * 4);
+data.write('RIFF', 0);
+data.writeUInt32LE(36 + N * 4, 4);
+data.write('WAVEfmt ', 8);
+data.writeUInt32LE(16, 16);
+data.writeUInt16LE(1, 20);
+data.writeUInt16LE(2, 22);
+data.writeUInt32LE(SR, 24);
+data.writeUInt32LE(SR * 4, 28);
+data.writeUInt16LE(4, 32);
+data.writeUInt16LE(16, 34);
+data.write('data', 36);
+data.writeUInt32LE(N * 4, 40);
+for (let i = 0; i < N; i++) {
+  const f = g * fadeOut(i);
+  data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Lr[i] * f)) * 32767), 44 + i * 4);
+  data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Rr[i] * f)) * 32767), 46 + i * 4);
+}
+fs.writeFileSync(path.join(root, 'public/atlantic/music.wav'), data);
+console.log('public/atlantic/music.wav listo');

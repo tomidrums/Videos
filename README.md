@@ -33,3 +33,16 @@ npm run render   # genera out/ritmo-disco.mp4
 - Colores y usuario: `src/theme.ts`.
 
 Fuentes incluidas: Anton y Montserrat (SIL Open Font License).
+
+## Video: Promo AtlanticPvP (25 s)
+
+Composición `AtlanticPvP` (`src/atlantic/`): gancho "El creador de SkylexMC vuelve…", ola + logo,
+skin 3D del dueño saludando, "SE BUSCA STAFF", IP `atlanticpvp.club` y Discord.
+Música y efectos sintetizados en `scripts/atlantic-audio.mjs` (120 BPM, cortes alineados al compás).
+
+```bash
+npm run atlantic   # genera out/atlanticpvp-promo.mp4
+```
+
+Logo y skin en `public/atlantic/`. Textos, IP y Discord en `src/atlantic/theme.ts` y `src/atlantic/Scenes.tsx`.
+Fuente pixel: Press Start 2P (SIL OFL).
