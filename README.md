@@ -48,7 +48,13 @@ Subtítulos palabra por palabra sincronizados con la voz (`src/atlantic/timings.
   con three.js (bloques de color + AO + sombras + bloom; sin texturas de Minecraft).
 
 ```bash
-npm run atlantic   # genera out/atlanticpvp-promo-v3.mp4
+npm run atlantic         # promo completa (28 s)  -> out/atlanticpvp-promo-v3.mp4
+npm run atlantic:corto   # corto (18 s), arranca con el estadio -> out/atlanticpvp-corto-15s.mp4
+npm run atlantic:staff   # solo staff (10 s)      -> out/atlanticpvp-staff.mp4
 ```
+
+Los cortos están en `src/atlantic/Cortos.tsx` y reusan las escenas de `Scenes.tsx`
+(los tiempos de la voz de cada video se pasan por contexto, ver `timing.tsx`).
+El workflow de voz solo genera las frases que todavía no tienen WAV.
 
 Fuente pixel: Press Start 2P (SIL OFL).

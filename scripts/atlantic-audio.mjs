@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = {promo: 27.9, corto: 17.8, staff: 10.1}[process.argv[2] || 'promo'];
+const DUR = {promo: 27.9, corto: 17.8, staff: 9.9}[process.argv[2] || 'promo'];
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -309,12 +309,12 @@ if (MODE === 'staff') {
   boom(0, 1.0);
   braam(0, 38, 0.9, 1.6);
   clap(0, 0.8);
-  groove(0, 7.6);
-  for (const t of [4.81, 5.04, 5.5]) pop(t, 0.35, 700);
-  pop(6.17, 0.3, 1100);
-  boom(7.7, 1.1);
-  braam(7.7, 38, 0.8, 2.2);
-  for (const m of [62, 65, 69, 74]) saw(7.7, 1.8, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+  groove(0, 7.3);
+  for (const t of [3.91, 4.19, 4.76]) pop(t, 0.35, 700);
+  pop(5.65, 0.3, 1100);
+  boom(7.36, 1.1);
+  braam(7.36, 38, 0.8, 2.2);
+  for (const m of [62, 65, 69, 74]) saw(7.36, 1.8, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
 }
 
 // ---------- master: reverb simple, glue, limitador ----------
