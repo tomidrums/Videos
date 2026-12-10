@@ -22,6 +22,9 @@ jobs:
               os.makedirs("public/atlantic/voz/pruebas", exist_ok=True)
               jobs += [(n, t, "public/atlantic/voz/pruebas") for n, t in json.load(open("atlantic/pruebas.json", encoding="utf8"))]
           for name, text, out in jobs:
+              if os.path.exists(f"{out}/{name}.wav"):
+                  print("ya existe, no se regenera:", name)
+                  continue
               req = urllib.request.Request("https://api.fish.audio/v1/tts", method="POST",
                   data=json.dumps({"text": text, "reference_id": "74cb095c57bb44d3b25b4e77f5dd3361", "format": "wav", "sample_rate": 44100}).encode(),
                   headers={"Authorization": "Bearer " + os.environ["FISH_API_KEY"], "Content-Type": "application/json", "model": "s1"})
