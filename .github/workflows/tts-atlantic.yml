@@ -1,0 +1,30 @@
+name: tts-atlantic
+on:
+  push:
+    paths: ['atlantic/guion.json', '.github/workflows/tts-atlantic.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar voz con Fish Audio
+        env:
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+        run: |
+          mkdir -p public/atlantic/voz
+          python3 - <<'PY'
+          import json, os, urllib.request
+          for name, text in json.load(open("atlantic/guion.json", encoding="utf8")):
+              req = urllib.request.Request("https://api.fish.audio/v1/tts", method="POST",
+                  data=json.dumps({"text": text, "reference_id": "74cb095c57bb44d3b25b4e77f5dd3361", "format": "wav", "sample_rate": 44100}).encode(),
+                  headers={"Authorization": "Bearer " + os.environ["FISH_API_KEY"], "Content-Type": "application/json", "model": "s1"})
+              open(f"public/atlantic/voz/{name}.wav", "wb").write(urllib.request.urlopen(req, timeout=180).read())
+              print("ok", name)
+          PY
+      - name: Guardar audios en la rama
+        run: |
+          git config user.name github-actions && git config user.email actions@github.com
+          git add public/atlantic/voz && git commit -m "Voz generada (AtlanticPvP)" && git push
