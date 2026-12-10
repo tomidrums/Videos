@@ -9,32 +9,33 @@ type Line = {id: string; at: number; phrases: Phrase[]};
 /** Palabra con `*` = resaltada. Con `|n` se fuerza el peso (largo hablado). */
 export const LINES: Line[] = [
   {id: '01_hook', at: 0.2, phrases: [
-    {start: 0, end: 1.69, words: ['El', 'creador', 'de', 'SkylexMC*|11']},
-    {start: 1.84, end: 2.85, words: ['vuelve', 'con', 'algo', 'nuevo...*']},
+    {start: 0, end: 1.78, words: ['De', 'los', 'creadores', 'de', 'SkylexMC*|8']},
+    {start: 1.95, end: 2.84, words: ['llega', 'algo', 'nuevo...*']},
   ]},
   {id: '02_logo', at: 3.75, phrases: [
-    {start: 0, end: 1.83, words: ['Esto', 'es', 'AtlanticPvP.*|14']},
-    {start: 2.16, end: 3.95, words: ['Un', 'servidor*', 'nuevo,*', 'que', 'abre', 'muy', 'pronto.*']},
+    {start: 0, end: 1.44, words: ['Esto', 'es', 'AtlanticPvP.*|10']},
+    {start: 1.73, end: 2.65, words: ['Un', 'servidor*', 'nuevo,*']},
+    {start: 2.91, end: 3.83, words: ['que', 'abre', 'muy', 'pronto.*']},
   ]},
   {id: '03_modo', at: 8.0, phrases: [
-    {start: 0, end: 2.22, words: ['Y', 'llega', 'con', 'una', 'modalidad*', 'que', 'nadie', 'se', 'espera...*']},
+    {start: 0.13, end: 2.17, words: ['Y', 'llega', 'con', 'una', 'modalidad*', 'que', 'nadie', 'se', 'espera...*']},
   ]},
   {id: '04_box', at: 10.5, phrases: [
-    {start: 0, end: 1.32, words: ['¡BoxPvP*|9']},
-    {start: 1.49, end: 1.96, words: ['Fútbol!*']},
+    {start: 0, end: 1.29, words: ['¡BoxPvP*|6', 'Fútbol!*']},
   ]},
   {id: '05_estadio', at: 12.9, phrases: [
-    {start: 0.12, end: 1.49, words: ['Un', 'estadio*', 'mundialista*', 'entero,']},
-    {start: 1.71, end: 3.27, words: ['convertido', 'en', 'BoxPvP.*|9']},
+    {start: 0.13, end: 1.43, words: ['Un', 'estadio*', 'mundialista*', 'entero,']},
+    {start: 1.63, end: 2.94, words: ['convertido', 'en', 'BoxPvP.*|6']},
   ]},
   {id: '06_staff', at: 16.8, phrases: [
-    {start: 0.18, end: 3.4, words: ['Además,', 'estamos', 'buscando', 'staff:*', 'mods,*', 'helpers*', 'y', 'builders.*']},
-    {start: 3.77, end: 5.0, words: ['Postulate', 'en', 'nuestro', 'Discord.*']},
+    {start: 0.21, end: 2.02, words: ['Además,', 'estamos', 'buscando', 'staff:*']},
+    {start: 2.21, end: 3.3, words: ['mods,*', 'helpers*', 'y', 'builders.*']},
+    {start: 3.57, end: 4.8, words: ['Postulate', 'en', 'nuestro', 'Discord.*']},
   ]},
-  {id: '07_ip', at: 22.4, phrases: [
-    {start: 0.15, end: 1.0, words: ['Entrá', 'con', 'la', 'IP:*|4']},
-    {start: 1.19, end: 3.42, words: ['atlanticpvp.club*|22']},
-    {start: 3.75, end: 4.36, words: ['¡Te', 'esperamos!*']},
+  {id: '07_ip', at: 22.5, phrases: [
+    {start: 0, end: 0.92, words: ['Entrá', 'con', 'la', 'IP:*|4']},
+    {start: 1.15, end: 2.1, words: ['atlanticpvp.club*|10']},
+    {start: 2.3, end: 2.82, words: ['¡Te', 'esperamos!*']},
   ]},
 ];
 

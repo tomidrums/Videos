@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = 29.3;
+const DUR = 27.9;
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -254,7 +254,7 @@ rise(9.2, 1.3, 0.9);
 boom(10.5, 1.2);
 braam(10.5, 38, 1.0, 2.0);
 clap(10.5, 0.9);
-groove(10.5, 26.0);
+groove(10.5, 24.75);
 // transiciones
 for (const t of [12.9, 14.9, 22.3]) {
   whoosh(t - 0.4, 0.6);
@@ -264,15 +264,15 @@ for (const t of [12.9, 14.9, 22.3]) {
 boom(16.8, 0.9);
 noiseSweep(16.4, 0.5, 0.7, true);
 // cartas de roles: mods, helpers, builders
-for (const t of [18.76, 19.06, 19.67]) pop(t, 0.35, 700);
-pop(20.57, 0.3, 1100);
+for (const t of [19.01, 19.22, 19.65]) pop(t, 0.35, 700);
+pop(20.37, 0.3, 1100);
 // tipeo de la IP
-for (let i = 0; i < 16; i++) tick(23.6 + i * 0.085, 0.25);
-pop(25.0, 0.4, 1300);
+for (let i = 0; i < 16; i++) tick(23.65 + i * 0.06, 0.25);
+pop(23.8, 0.4, 1300);
 // Final: impacto y cola
-boom(26.0, 1.1);
-braam(26.0, 38, 0.8, 2.6);
-for (const m of [62, 65, 69, 74]) saw(26.0, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+boom(24.83, 1.1);
+braam(24.83, 38, 0.8, 2.6);
+for (const m of [62, 65, 69, 74]) saw(24.83, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
 
 // ---------- master: reverb simple, glue, limitador ----------
 const reverb = (buf, mix) => {

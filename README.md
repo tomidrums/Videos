@@ -34,7 +34,7 @@ npm run render   # genera out/ritmo-disco.mp4
 
 Fuentes incluidas: Anton y Montserrat (SIL Open Font License).
 
-## Video: Promo AtlanticPvP (29 s, con voz)
+## Video: Promo AtlanticPvP (28 s, con voz)
 
 Composición `AtlanticPvP` (`src/atlantic/`): gancho con la skin 3D del dueño ("El creador de SkylexMC vuelve…"),
 ola + logo, suspenso y revelación de **BoxPvP Fútbol** con tomas 3D del estadio, "SE BUSCA STAFF", IP y Discord.
@@ -48,7 +48,7 @@ Subtítulos palabra por palabra sincronizados con la voz (`src/atlantic/timings.
   con three.js (bloques de color + AO + sombras + bloom; sin texturas de Minecraft).
 
 ```bash
-npm run atlantic   # genera out/atlanticpvp-promo-v2.mp4
+npm run atlantic   # genera out/atlanticpvp-promo-v3.mp4
 ```
 
 Fuente pixel: Press Start 2P (SIL OFL).

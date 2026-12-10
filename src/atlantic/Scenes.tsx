@@ -6,7 +6,7 @@ import {blockShadow, bodyFont, c, clamp, DISCORD, flash, IP, pixelFont, pop, sha
 import {wordFrame} from './timings';
 
 /** Inicio (cuadro global) de cada escena: los tiempos de la voz son globales. */
-export const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 780, end: 870};
+export const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 742, end: 830};
 const local = (scene: keyof typeof AT, word: string, nth = 0) => wordFrame(word, nth) - AT[scene];
 
 const LOGO = staticFile('atlantic/logo.png');
@@ -56,7 +56,7 @@ const Slam: React.FC<{at: number; children: React.ReactNode; from?: number}> = (
 export const Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const fSky = local('hook', 'SkylexMC');
-  const fVuelve = local('hook', 'vuelve');
+  const fVuelve = local('hook', 'llega');
   const hits = [0, fSky, fVuelve];
   const glitch = frame >= fVuelve && frame < fVuelve + 12 && frame % 3 === 0 ? (random(`g${frame}`) - 0.5) * 30 : 0;
   const zoom = interpolate(frame, [0, 108], [1, 1.08]);
@@ -70,7 +70,7 @@ export const Hook: React.FC = () => {
         <div style={{position: 'absolute', top: 170, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18}}>
           <Slam at={2}>
             <Title size={96} color={c.ice}>
-              El creador de
+              De los creadores de
             </Title>
           </Slam>
           <Slam at={fSky} from={3}>
@@ -81,7 +81,7 @@ export const Hook: React.FC = () => {
           <Slam at={fVuelve}>
             <div style={{transform: `translateX(${glitch}px)`}}>
               <Title size={92} color={c.cyan}>
-                vuelve...
+                llega algo nuevo...
               </Title>
             </div>
           </Slam>
@@ -372,11 +372,11 @@ export const Staff: React.FC = () => {
 export const IPScene: React.FC = () => {
   const frame = useCurrentFrame();
   const typeAt = local('ip', 'atlanticpvp.club');
-  const chars = Math.max(0, Math.min(IP.length, Math.floor((frame - typeAt) / 2.55) + 1));
+  const chars = Math.max(0, Math.min(IP.length, Math.floor((frame - typeAt) / 1.8) + 1));
   const typed = frame < typeAt ? '' : IP.slice(0, chars);
   const cursor = Math.floor(frame / 8) % 2 === 0 ? '_' : ' ';
   const card = pop(frame, 4, 30, 14);
-  const bigAt = typeAt + 42;
+  const bigAt = typeAt + 4;
   const big = pop(frame, bigAt, 30, 9);
   const glow = 0.5 + 0.5 * Math.sin(frame / 5);
   return (
@@ -433,7 +433,7 @@ export const IPScene: React.FC = () => {
               boxShadow: `0 0 ${40 + glow * 50}px rgba(56,225,255,${0.5 + glow * 0.4})`,
             }}
           >
-            <div style={{fontFamily: titleFont, fontSize: 118, color: '#fff', letterSpacing: 3, textShadow: blockShadow('#06183a', 7)}}>{IP}</div>
+            <div style={{fontFamily: titleFont, fontSize: 100, color: '#fff', letterSpacing: 2, textShadow: blockShadow('#06183a', 7)}}>{IP}</div>
           </div>
           <div style={{marginTop: 60}}>
             <Title size={80} color={c.gold} shadow={c.goldDark}>
