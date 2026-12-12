@@ -53,27 +53,26 @@ const CA = {hook: 0, box: 60, estadio: 100, logo: 190, creadores: 312, ip: 363, 
 export const CORTO_FRAMES = CA.end;
 
 const CortoHook: React.FC = () => {
+  // Cuadro 0 nítido: "¿FÚTBOL" ya en pantalla, sin destello (las métricas mostraron un primer cuadro lavado).
   const frame = useCurrentFrame();
   const wordAt = useWordAt();
   const fMine = wordAt('Minecraft');
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{transform: shake(frame, [0, fMine], 22)}}>
+      <AbsoluteFill style={{transform: shake(frame, [fMine], 22)}}>
         <Clip name="b" />
       </AbsoluteFill>
       <Shade />
       <div style={{position: 'absolute', top: 230, width: '100%'}}>
-        <Slam at={0} from={3}>
-          <Title size={210} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 13, 'rgba(0,0,0,0.6)')}}>
-            ¿Fútbol
-          </Title>
-        </Slam>
+        <Title size={210} color={c.gold} shadow={c.goldDark} style={{textShadow: blockShadow(c.goldDark, 13, 'rgba(0,0,0,0.6)')}}>
+          ¿Fútbol
+        </Title>
         <div style={{height: 14}} />
         <Slam at={fMine} from={2.4}>
           <Title size={120}>en Minecraft?</Title>
         </Slam>
       </div>
-      <Flash hits={[0, fMine]} />
+      <Flash hits={[fMine]} />
     </AbsoluteFill>
   );
 };

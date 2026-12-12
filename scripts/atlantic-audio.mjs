@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = {promo: 27.9, corto: 17.8, staff: 9.9}[process.argv[2] || 'promo'];
+const DUR = {promo: 27.9, corto: 17.8, staff: 9.9, estadio: 14.4, paises: 10.2}[process.argv[2] || 'promo'];
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -315,6 +315,43 @@ if (MODE === 'staff') {
   boom(7.36, 1.1);
   braam(7.36, 38, 0.8, 2.2);
   for (const m of [62, 65, 69, 74]) saw(7.36, 1.8, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+}
+
+if (MODE === 'estadio') {
+  boom(0, 1.0);
+  braam(0, 38, 0.8, 1.8);
+  clap(0, 0.7);
+  groove(0, 12.1);
+  for (const t of [2.5, 4.15, 5.5]) {
+    whoosh(t - 0.4, 0.55);
+    clap(t, 0.6);
+  }
+  // esquinas: oro, hierro, obsidiana, diamante
+  for (const t of [6.8, 7.23, 7.8, 8.4]) {
+    boom(t, 0.45);
+    clap(t, 0.7);
+  }
+  rise(8.5, 0.67, 0.6);
+  boom(9.17, 0.9);
+  boom(12.1, 1.1);
+  braam(12.1, 38, 0.8, 2.2);
+  for (const m of [62, 65, 69, 74]) saw(12.1, 1.9, m - 12, 0.05, 900, 0.1, 0.05, 0.6);
+}
+
+if (MODE === 'paises') {
+  boom(0, 1.0);
+  braam(0, 38, 0.8, 1.8);
+  clap(0, 0.7);
+  groove(0, 5.33);
+  // Argentina, España, Italia, Brasil
+  for (const t of [2.33, 3.2, 3.93, 4.63]) {
+    boom(t, 0.5);
+    clap(t, 0.8);
+  }
+  boom(5.33, 1.1);
+  braam(5.33, 38, 0.8, 2.2);
+  groove(5.33, 9.6, {arp: false});
+  for (const m of [62, 65, 69, 74]) saw(9.6, 0.6, m - 12, 0.05, 900, 0.1, 0.05, 0.5);
 }
 
 // ---------- master: reverb simple, glue, limitador ----------
