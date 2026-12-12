@@ -9,7 +9,9 @@
     "render": "npm run audio && remotion render RitmoDisco out/ritmo-disco.mp4",
     "atlantic": "node scripts/atlantic-audio.mjs promo && remotion render AtlanticPvP out/AtlanticPvP-raw.mp4 && ffmpeg -y -i out/AtlanticPvP-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-promo-v3.mp4",
     "atlantic:corto": "node scripts/atlantic-audio.mjs corto && remotion render AtlanticCorto out/AtlanticCorto-raw.mp4 && ffmpeg -y -i out/AtlanticCorto-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-corto-15s.mp4",
-    "atlantic:staff": "node scripts/atlantic-audio.mjs staff && remotion render AtlanticStaff out/AtlanticStaff-raw.mp4 && ffmpeg -y -i out/AtlanticStaff-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-staff.mp4"
+    "atlantic:staff": "node scripts/atlantic-audio.mjs staff && remotion render AtlanticStaff out/AtlanticStaff-raw.mp4 && ffmpeg -y -i out/AtlanticStaff-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-staff.mp4",
+    "atlantic:estadio": "node scripts/atlantic-audio.mjs estadio && remotion render AtlanticEstadio out/AtlanticEstadio-raw.mp4 && ffmpeg -y -i out/AtlanticEstadio-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-estadio.mp4",
+    "atlantic:paises": "node scripts/atlantic-audio.mjs paises && remotion render AtlanticPaises out/AtlanticPaises-raw.mp4 && ffmpeg -y -i out/AtlanticPaises-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-paises.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.542",

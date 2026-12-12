@@ -282,7 +282,7 @@ export const AtlanticPaises: React.FC = () => (
         </Shot>
       </Sequence>
       <Sequence {...span(PA, 'bra', 'fin')}>
-        <Shot name="ta" from={30}>
+        <Shot name="pe">
           <Pill text="BRASIL" bg="#ffdf00" fg="#009c3b" top={300} size={120} />
         </Shot>
       </Sequence>

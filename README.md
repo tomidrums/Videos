@@ -51,9 +51,11 @@ Subtítulos palabra por palabra sincronizados con la voz (`src/atlantic/timings.
 npm run atlantic         # promo completa (28 s)  -> out/atlanticpvp-promo-v3.mp4
 npm run atlantic:corto   # corto (18 s), arranca con el estadio -> out/atlanticpvp-corto-15s.mp4
 npm run atlantic:staff   # solo staff (10 s)      -> out/atlanticpvp-staff.mp4
+npm run atlantic:estadio # recorrido del estadio (14 s) -> out/atlanticpvp-estadio.mp4
+npm run atlantic:paises  # "¿Qué selección gana?" (10 s) -> out/atlanticpvp-paises.mp4
 ```
 
-Los cortos están en `src/atlantic/Cortos.tsx` y reusan las escenas de `Scenes.tsx`
+Los cortos están en `src/atlantic/Cortos.tsx` y `src/atlantic/Cortos2.tsx` y reusan las escenas de `Scenes.tsx`
 (los tiempos de la voz de cada video se pasan por contexto, ver `timing.tsx`).
 El workflow de voz solo genera las frases que todavía no tienen WAV.
 
