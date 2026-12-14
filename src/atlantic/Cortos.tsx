@@ -166,13 +166,13 @@ export const AtlanticCorto: React.FC = () => (
 const STAFF_LINES: Line[] = [
   {id: 's01_hook', at: 0.15, phrases: [{start: 0.13, end: 2.41, words: ['¿Querés', 'ser', 'parte', 'del', 'staff*', 'de', 'AtlanticPvP?*|10']}]},
   {id: 's02_staff', at: 2.6, phrases: [
-    {start: 0.05, end: 2.65, words: ['Estamos', 'buscando', 'staff:*', 'mods,*', 'helpers*', 'y', 'builders.*']},
-    {start: 3.05, end: 4.4, words: ['Postulate', 'en', 'nuestro', 'Discord.*']},
+    {start: 0.0, end: 2.69, words: ['Estamos', 'buscando', 'staff:*', 'mods,*', 'helpers*', 'y', 'builders.*']},
+    {start: 2.91, end: 4.64, words: ['Mandá', 'tu', 'postulación*', 'en', 'nuestro', 'Discord.*']},
   ]},
-  {id: '08_fin', at: 7.25, phrases: [{start: 0.15, end: 0.93, words: ['¡Te', 'esperamos!*']}]},
+  {id: '08_fin', at: 7.5, phrases: [{start: 0.15, end: 0.93, words: ['¡Te', 'esperamos!*']}]},
 ];
 const STAFF_WORDS = buildWords(STAFF_LINES);
-const SA = {staff: 0, outro: 218, end: 292};
+const SA = {staff: 0, outro: 226, end: 300};
 export const STAFF_FRAMES = SA.end;
 
 export const AtlanticStaff: React.FC = () => (

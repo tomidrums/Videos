@@ -314,7 +314,7 @@ export const Staff: React.FC = () => {
   const frame = useCurrentFrame();
   const pulse = 1 + Math.sin(frame / 3.5) * 0.03;
   const alarm = 0.18 + 0.18 * Math.sin(frame / 4);
-  const ctaAt = wordAt('Postulate');
+  const ctaAt = wordAt('Mandá');
   const ctaPop = pop(frame, ctaAt, 30, 10);
   const arrow = Math.sin(frame / 4) * 14;
   return (

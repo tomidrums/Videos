@@ -8,7 +8,7 @@ import {c, clamp, IP, pixelFont} from './theme';
 import {FPS, LINES, WORDS} from './timings';
 
 /** Inicio (cuadro global) de cada escena. */
-const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 742, end: 830};
+const AT = {hook: 0, logo: 108, mode: 237, estadio: 390, staff: 504, ip: 669, outro: 745, end: 833};
 
 export const ATLANTIC_FRAMES = AT.end;
 

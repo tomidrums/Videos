@@ -28,15 +28,14 @@ export const LINES: Line[] = [
     {start: 1.63, end: 2.94, words: ['convertido', 'en', 'BoxPvP.*|6']},
   ]},
   {id: '06_staff', at: 16.8, phrases: [
-    {start: 0.21, end: 2.02, words: ['Además,', 'estamos', 'buscando', 'staff:*']},
-    {start: 2.21, end: 3.3, words: ['mods,*', 'helpers*', 'y', 'builders.*']},
-    {start: 3.57, end: 4.8, words: ['Postulate', 'en', 'nuestro', 'Discord.*']},
+    {start: 0.17, end: 3.47, words: ['Además,', 'estamos', 'buscando', 'staff:*', 'mods,*', 'helpers*', 'y', 'builders.*']},
+    {start: 3.73, end: 5.55, words: ['Mandá', 'tu', 'postulación*', 'en', 'nuestro', 'Discord.*']},
   ]},
-  {id: '07_ip', at: 22.5, phrases: [
+  {id: '07_ip', at: 22.6, phrases: [
     {start: 0, end: 0.85, words: ['Entrá', 'con', 'la', 'IP:*|4']},
     {start: 0.9, end: 2.61, words: ['atlanticpvp.club*|10']},
   ]},
-  {id: '08_fin', at: 24.75, phrases: [
+  {id: '08_fin', at: 24.85, phrases: [
     {start: 0.15, end: 0.93, words: ['¡Te', 'esperamos!*']},
   ]},
 ];

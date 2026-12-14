@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = {promo: 27.9, corto: 17.8, staff: 9.9, estadio: 14.4, paises: 10.2, apertura: 10.8, 'apertura-sfx': 10.8}[process.argv[2] || 'promo'];
+const DUR = {promo: 28.0, corto: 17.8, staff: 10.1, estadio: 14.4, paises: 10.2, apertura: 10.9, 'apertura-sfx': 10.9}[process.argv[2] || 'promo'];
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -258,7 +258,7 @@ rise(9.2, 1.3, 0.9);
 boom(10.5, 1.2);
 braam(10.5, 38, 1.0, 2.0);
 clap(10.5, 0.9);
-groove(10.5, 24.75);
+groove(10.5, 24.85);
 // transiciones
 for (const t of [12.9, 14.9, 22.3]) {
   whoosh(t - 0.4, 0.6);
@@ -268,15 +268,15 @@ for (const t of [12.9, 14.9, 22.3]) {
 boom(16.8, 0.9);
 noiseSweep(16.4, 0.5, 0.7, true);
 // cartas de roles: mods, helpers, builders
-for (const t of [19.01, 19.22, 19.65]) pop(t, 0.35, 700);
-pop(20.37, 0.3, 1100);
+for (const t of [18.79, 19.1, 19.73]) pop(t, 0.35, 700);
+pop(20.53, 0.3, 1100);
 // tipeo de la IP
-for (let i = 0; i < 16; i++) tick(23.4 + i * 0.06, 0.25);
-pop(23.55, 0.4, 1300);
+for (let i = 0; i < 16; i++) tick(23.5 + i * 0.06, 0.25);
+pop(23.65, 0.4, 1300);
 // Final: impacto y cola
-boom(24.83, 1.1);
-braam(24.83, 38, 0.8, 2.6);
-for (const m of [62, 65, 69, 74]) saw(24.83, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+boom(24.93, 1.1);
+braam(24.93, 38, 0.8, 2.6);
+for (const m of [62, 65, 69, 74]) saw(24.93, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
 
 }
 
@@ -309,12 +309,12 @@ if (MODE === 'staff') {
   boom(0, 1.0);
   braam(0, 38, 0.9, 1.6);
   clap(0, 0.8);
-  groove(0, 7.3);
-  for (const t of [3.91, 4.19, 4.76]) pop(t, 0.35, 700);
-  pop(5.65, 0.3, 1100);
-  boom(7.36, 1.1);
-  braam(7.36, 38, 0.8, 2.2);
-  for (const m of [62, 65, 69, 74]) saw(7.36, 1.8, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
+  groove(0, 7.53);
+  for (const t of [3.91, 4.2, 4.76]) pop(t, 0.35, 700);
+  pop(5.51, 0.3, 1100);
+  boom(7.6, 1.1);
+  braam(7.6, 38, 0.8, 2.2);
+  for (const m of [62, 65, 69, 74]) saw(7.6, 1.8, m - 12, 0.05, 900, 0.1, 0.05, 0.9);
 }
 
 if (MODE === 'estadio') {
@@ -371,16 +371,16 @@ if (MODE === 'apertura' || MODE === 'apertura-sfx') {
   clap(1.55, 0.8);
   if (musical) {
     braam(1.55, 38, 1.0, 1.6);
-    groove(1.55, 7.7);
+    groove(1.55, 7.93);
   }
   whoosh(2.7, 0.6);
   boom(3.1, 0.9); // SE BUSCA STAFF
-  for (const t of [4.41, 4.69, 5.26]) pop(t, 0.35, 700);
-  pop(6.15, 0.3, 1100);
-  boom(7.7, 1.1); // ¿Te sumás?
+  for (const t of [4.41, 4.7, 5.26]) pop(t, 0.35, 700);
+  pop(6.01, 0.3, 1100);
+  boom(7.93, 1.1); // ¿Te sumás?
   if (musical) {
-    braam(7.7, 38, 0.8, 2.2);
-    for (const m of [62, 65, 69, 74]) saw(7.7, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.8);
+    braam(7.93, 38, 0.8, 2.2);
+    for (const m of [62, 65, 69, 74]) saw(7.93, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.8);
   }
 }
 

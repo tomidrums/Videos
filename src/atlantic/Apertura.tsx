@@ -20,13 +20,13 @@ const LINES: Line[] = [
     {start: 1.4, end: 2.87, words: ['para', 'la', 'apertura*', 'de', 'AtlanticPvP.*|10']},
   ]},
   {id: 's02_staff', at: 3.1, phrases: [
-    {start: 0.05, end: 2.65, words: ['Estamos', 'buscando', 'staff:*', 'mods,*', 'helpers*', 'y', 'builders.*']},
-    {start: 3.05, end: 4.4, words: ['Postulate', 'en', 'nuestro', 'Discord.*']},
+    {start: 0.0, end: 2.69, words: ['Estamos', 'buscando', 'staff:*', 'mods,*', 'helpers*', 'y', 'builders.*']},
+    {start: 2.91, end: 4.64, words: ['Mandá', 'tu', 'postulación*', 'en', 'nuestro', 'Discord.*']},
   ]},
-  {id: 'a02', at: 7.75, phrases: [{start: 0.14, end: 0.64, words: ['¿Te', 'sumás?*']}]},
+  {id: 'a02', at: 8.0, phrases: [{start: 0.14, end: 0.64, words: ['¿Te', 'sumás?*']}]},
 ];
 const WORDS = buildWords(LINES);
-const AT = {falta: 0, logo: 46, staff: 93, fin: 231, end: 318};
+const AT = {falta: 0, logo: 46, staff: 93, fin: 238, end: 325};
 export const APERTURA_FRAMES = AT.end;
 
 const Falta: React.FC = () => {
