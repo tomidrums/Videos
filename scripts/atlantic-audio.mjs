@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = {promo: 27.9, corto: 17.8, staff: 9.9, estadio: 14.4, paises: 10.2}[process.argv[2] || 'promo'];
+const DUR = {promo: 27.9, corto: 17.8, staff: 9.9, estadio: 14.4, paises: 10.2, apertura: 10.8, 'apertura-sfx': 10.8}[process.argv[2] || 'promo'];
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -354,6 +354,36 @@ if (MODE === 'paises') {
   for (const m of [62, 65, 69, 74]) saw(9.6, 0.6, m - 12, 0.05, 900, 0.1, 0.05, 0.5);
 }
 
+if (MODE === 'apertura' || MODE === 'apertura-sfx') {
+  // Con "apertura-sfx" solo van los golpes y efectos (para sumar un sonido de TikTok encima).
+  const musical = MODE === 'apertura';
+  boom(0, 1.0);
+  if (musical) {
+    braam(0, 38, 0.9, 1.6);
+    for (const m of [50, 53, 57]) saw(0, 1.5, m, 0.05, 600, 0.12, 0.3, 0.2);
+    sub(0, 1.5, 26, 0.25);
+    for (let i = 0; i < 6; i++) tick(0.1 + i * 0.25, 0.22);
+  }
+  boom(0.87, 0.8); // "poco..."
+  if (musical) braam(0.87, 37, 0.8, 0.8);
+  rise(0.95, 0.6, 0.7);
+  boom(1.55, 1.2); // logo
+  clap(1.55, 0.8);
+  if (musical) {
+    braam(1.55, 38, 1.0, 1.6);
+    groove(1.55, 7.7);
+  }
+  whoosh(2.7, 0.6);
+  boom(3.1, 0.9); // SE BUSCA STAFF
+  for (const t of [4.41, 4.69, 5.26]) pop(t, 0.35, 700);
+  pop(6.15, 0.3, 1100);
+  boom(7.7, 1.1); // ¿Te sumás?
+  if (musical) {
+    braam(7.7, 38, 0.8, 2.2);
+    for (const m of [62, 65, 69, 74]) saw(7.7, 2.0, m - 12, 0.05, 900, 0.1, 0.05, 0.8);
+  }
+}
+
 // ---------- master: reverb simple, glue, limitador ----------
 const reverb = (buf, mix) => {
   const out = new Float32Array(buf.length);
@@ -399,6 +429,6 @@ for (let i = 0; i < N; i++) {
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Lr[i] * f)) * 32767), 44 + i * 4);
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Rr[i] * f)) * 32767), 46 + i * 4);
 }
-const outName = MODE === 'promo' ? 'music.wav' : `music-${MODE}.wav`;
+const outName = MODE === 'promo' ? 'music.wav' : MODE.endsWith('-sfx') ? `sfx-${MODE.replace('-sfx', '')}.wav` : `music-${MODE}.wav`;
 fs.writeFileSync(path.join(root, 'public/atlantic', outName), data);
 console.log(`public/atlantic/${outName} listo`);

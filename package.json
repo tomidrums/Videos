@@ -11,7 +11,8 @@
     "atlantic:corto": "node scripts/atlantic-audio.mjs corto && remotion render AtlanticCorto out/AtlanticCorto-raw.mp4 && ffmpeg -y -i out/AtlanticCorto-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-corto-15s.mp4",
     "atlantic:staff": "node scripts/atlantic-audio.mjs staff && remotion render AtlanticStaff out/AtlanticStaff-raw.mp4 && ffmpeg -y -i out/AtlanticStaff-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-staff.mp4",
     "atlantic:estadio": "node scripts/atlantic-audio.mjs estadio && remotion render AtlanticEstadio out/AtlanticEstadio-raw.mp4 && ffmpeg -y -i out/AtlanticEstadio-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-estadio.mp4",
-    "atlantic:paises": "node scripts/atlantic-audio.mjs paises && remotion render AtlanticPaises out/AtlanticPaises-raw.mp4 && ffmpeg -y -i out/AtlanticPaises-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-paises.mp4"
+    "atlantic:paises": "node scripts/atlantic-audio.mjs paises && remotion render AtlanticPaises out/AtlanticPaises-raw.mp4 && ffmpeg -y -i out/AtlanticPaises-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-paises.mp4",
+    "atlantic:apertura": "node scripts/atlantic-audio.mjs apertura && node scripts/atlantic-audio.mjs apertura-sfx && remotion render AtlanticApertura out/AtlanticApertura-raw.mp4 && ffmpeg -y -i out/AtlanticApertura-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-apertura-con-musica.mp4 && remotion render AtlanticAperturaSinMusica out/AtlanticAperturaSinMusica-raw.mp4 && ffmpeg -y -i out/AtlanticAperturaSinMusica-raw.mp4 -c:v copy -af loudnorm=I=-14:TP=-1.5 -c:a aac -b:a 192k out/atlanticpvp-apertura-sin-musica.mp4"
   },
   "dependencies": {
     "@remotion/cli": "4.0.542",

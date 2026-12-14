@@ -52,6 +52,7 @@ npm run atlantic         # promo completa (28 s)  -> out/atlanticpvp-promo-v3.mp
 npm run atlantic:corto   # corto (18 s), arranca con el estadio -> out/atlanticpvp-corto-15s.mp4
 npm run atlantic:staff   # solo staff (10 s)      -> out/atlanticpvp-staff.mp4
 npm run atlantic:estadio # recorrido del estadio (14 s) -> out/atlanticpvp-estadio.mp4
+npm run atlantic:apertura # "Falta poco" + staff (11 s), con y sin música -> out/atlanticpvp-apertura-*.mp4
 npm run atlantic:paises  # "¿Qué selección gana?" (10 s) -> out/atlanticpvp-paises.mp4
 ```
 

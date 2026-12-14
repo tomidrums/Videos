@@ -74,7 +74,7 @@ const Shot: React.FC<{name: string; from?: number; hit?: boolean; children?: Rea
 };
 
 /** Cierre: logo, pregunta grande, IP y Discord. */
-const EndCard: React.FC<{question: string; sub?: string}> = ({question, sub}) => {
+export const EndCard: React.FC<{question: string; sub?: string}> = ({question, sub}) => {
   const frame = useCurrentFrame();
   const fin = pop(frame, 0, 30, 9);
   const card = pop(frame, 10, 30, 11);
