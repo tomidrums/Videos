@@ -432,7 +432,7 @@ for (let i = 0; i < N; i++) {
 if (MODE === 'futbox' || MODE === 'futbox-sfx') {
   // Video de gameplay: cortes en 2.05, 5.45, 8.75, 9.85, 12.1, 13.5 (IP), 16.4 (kit oculto) y 18.2 (pregunta).
   const musical = MODE === 'futbox';
-  const cuts = [2.05, 5.45, 8.75, 9.85, 12.1, 16.4, 18.2];
+  const cuts = [2.05, 3.65, 5.45, 8.75, 12.1, 16.4, 18.2];
   boom(0, 0.9);
   if (musical) {
     braam(0, 38, 0.8, 1.8);

@@ -42,16 +42,17 @@ const WORDS = buildWords(LINES);
 /** Tomas: desde/hasta (s, video final), inicio en la grabación (s), velocidad y centro del recorte (px, de 1280). */
 type Cut = {from: number; to: number; src: number; rate: number; cx: [number, number]};
 const CUTS: Cut[] = [
-  {from: 0, to: 2.05, src: 18.4, rate: 0.6, cx: [860, 1100]}, // copa con la pelota
-  // la grabación salta entre dos vistas en 3.8–5.8 s, 26.3–27.6 s y 34.4 s: esas partes no se usan
-  {from: 2.05, to: 5.45, src: 5.8, rate: 0.85, cx: [640, 640]}, // la copa desde arriba → Colombia
+  // arranca con el dueño caminando (como el ejemplo)
+  // la grabación salta entre dos vistas en 3.8–5.8 s, 20.5–22.7 s, 26.3–27.6 s y 34.4 s: esas partes no se usan
+  {from: 0, to: 2.05, src: 35.87, rate: 0.9, cx: [640, 640]}, // DUEÑO zTomih caminando
+  {from: 2.05, to: 3.65, src: 18.4, rate: 0.75, cx: [860, 1100]}, // copa con la pelota
+  {from: 3.65, to: 5.45, src: 6.1, rate: 1, cx: [640, 640]}, // la copa desde arriba → Colombia
   {from: 5.45, to: 8.75, src: 10.0, rate: 2, cx: [600, 640]}, // banderas: Francia → Portugal
-  {from: 8.75, to: 9.85, src: 24.8, rate: 1.35, cx: [640, 640]}, // spawn
-  {from: 9.85, to: 12.1, src: 28.3, rate: 1, cx: [620, 640]}, // intercambios
+  {from: 8.75, to: 12.1, src: 27.7, rate: 0.85, cx: [620, 640]}, // spawn: intercambios
   {from: 12.1, to: 13.5, src: 33.0, rate: 1, cx: [640, 640]}, // la cancha
-  {from: 13.5, to: 16.4, src: 35.85, rate: 0.9, cx: [640, 640]}, // dueño caminando
+  {from: 13.5, to: 16.4, src: 1.2, rate: 0.75, cx: [640, 640]}, // dueño en la alfombra (IP)
   {from: 16.4, to: 18.2, src: 16.6, rate: 0.85, cx: [640, 640]}, // el estadio (kit oculto)
-  {from: 18.2, to: 20.3, src: 1.2, rate: 0.9, cx: [640, 640]}, // dueño: ¿quién lo encuentra?
+  {from: 18.2, to: 20.3, src: 24.2, rate: 1, cx: [640, 640]}, // entrando al spawn: ¿quién lo encuentra?
 ];
 export const FUTBOX_FRAMES = Math.round(20.3 * FPS);
 
