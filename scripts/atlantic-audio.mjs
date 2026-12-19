@@ -385,6 +385,25 @@ if (MODE === 'apertura' || MODE === 'apertura-sfx') {
 }
 
 // ---------- master: reverb simple, glue, limitador ----------
+if (MODE === 'futbox' || MODE === 'futbox-sfx') {
+  // Video de gameplay: cortes en 2.05, 3.65, 5.45, 8.75, 12.1, 13.5 (IP), 16.4 (kit oculto) y 18.2 (pregunta).
+  const musical = MODE === 'futbox';
+  const cuts = [2.05, 3.65, 5.45, 8.75, 12.1, 16.4, 18.2];
+  boom(0, 0.9);
+  if (musical) {
+    braam(0, 38, 0.8, 1.8);
+    groove(0, 13.5);
+    groove(13.5, 19.8, {arp: false});
+    for (const m of [62, 65, 69, 74]) saw(19.8, 0.6, m - 12, 0.05, 900, 0.1, 0.05, 0.5);
+  }
+  for (const t of cuts) {
+    whoosh(t - 0.22, musical ? 0.35 : 0.5);
+    clap(t, musical ? 0.5 : 0.7);
+  }
+  boom(13.5, 1.1);
+  if (musical) braam(13.5, 38, 0.7, 2.0);
+}
+
 const reverb = (buf, mix) => {
   const out = new Float32Array(buf.length);
   const combs = [1557, 1617, 1491, 1422].map((d) => ({d, b: new Float32Array(d), i: 0, lp: 0}));
@@ -428,24 +447,6 @@ for (let i = 0; i < N; i++) {
   const f = g * fadeOut(i);
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Lr[i] * f)) * 32767), 44 + i * 4);
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Rr[i] * f)) * 32767), 46 + i * 4);
-}
-if (MODE === 'futbox' || MODE === 'futbox-sfx') {
-  // Video de gameplay: cortes en 2.05, 5.45, 8.75, 9.85, 12.1, 13.5 (IP), 16.4 (kit oculto) y 18.2 (pregunta).
-  const musical = MODE === 'futbox';
-  const cuts = [2.05, 3.65, 5.45, 8.75, 12.1, 16.4, 18.2];
-  boom(0, 0.9);
-  if (musical) {
-    braam(0, 38, 0.8, 1.8);
-    groove(0, 13.5);
-    groove(13.5, 19.8, {arp: false});
-    for (const m of [62, 65, 69, 74]) saw(19.8, 0.6, m - 12, 0.05, 900, 0.1, 0.05, 0.5);
-  }
-  for (const t of cuts) {
-    whoosh(t - 0.22, musical ? 0.35 : 0.5);
-    clap(t, musical ? 0.5 : 0.7);
-  }
-  boom(13.5, 1.1);
-  if (musical) braam(13.5, 38, 0.7, 2.0);
 }
 
 const outName = MODE === 'promo' ? 'music.wav' : MODE.endsWith('-sfx') ? `sfx-${MODE.replace('-sfx', '')}.wav` : `music-${MODE}.wav`;
