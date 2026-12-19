@@ -61,3 +61,9 @@ Los cortos están en `src/atlantic/Cortos.tsx` y `src/atlantic/Cortos2.tsx` y re
 El workflow de voz solo genera las frases que todavía no tienen WAV.
 
 Fuente pixel: Press Start 2P (SIL OFL).
+
+### FutBox (gameplay real con voz)
+
+`npm run atlantic:futbox` — 19,5 s armado con la grabación del server (`public/atlantic/gameplay/futbox.mp4`),
+recortada a vertical, con voz y subtítulos grandes de una palabra por vez. `AtlanticFutboxSinMusica` es la versión
+solo con voz y golpes, para sumarle un sonido de TikTok.

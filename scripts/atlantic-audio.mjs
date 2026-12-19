@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SR = 44100;
-const DUR = {promo: 28.0, corto: 17.8, staff: 10.1, estadio: 14.4, paises: 10.2, apertura: 10.9, 'apertura-sfx': 10.9}[process.argv[2] || 'promo'];
+const DUR = {promo: 28.0, corto: 17.8, staff: 10.1, estadio: 14.4, paises: 10.2, apertura: 10.9, 'apertura-sfx': 10.9, futbox: 19.6, 'futbox-sfx': 19.6}[process.argv[2] || 'promo'];
 const N = Math.ceil(DUR * SR);
 const L = new Float32Array(N);
 const R = new Float32Array(N);
@@ -429,6 +429,25 @@ for (let i = 0; i < N; i++) {
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Lr[i] * f)) * 32767), 44 + i * 4);
   data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, Rr[i] * f)) * 32767), 46 + i * 4);
 }
+if (MODE === 'futbox' || MODE === 'futbox-sfx') {
+  // Video de gameplay: cortes en 2.05, 5.45, 8.75, 9.85, 12.1, 13.5 (IP) y 16.4 (pregunta).
+  const musical = MODE === 'futbox';
+  const cuts = [2.05, 5.45, 8.75, 9.85, 12.1, 16.4];
+  boom(0, 0.9);
+  if (musical) {
+    braam(0, 38, 0.8, 1.8);
+    groove(0, 13.5);
+    groove(13.5, 19.0, {arp: false});
+    for (const m of [62, 65, 69, 74]) saw(19.0, 0.6, m - 12, 0.05, 900, 0.1, 0.05, 0.5);
+  }
+  for (const t of cuts) {
+    whoosh(t - 0.22, musical ? 0.35 : 0.5);
+    clap(t, musical ? 0.5 : 0.7);
+  }
+  boom(13.5, 1.1);
+  if (musical) braam(13.5, 38, 0.7, 2.0);
+}
+
 const outName = MODE === 'promo' ? 'music.wav' : MODE.endsWith('-sfx') ? `sfx-${MODE.replace('-sfx', '')}.wav` : `music-${MODE}.wav`;
 fs.writeFileSync(path.join(root, 'public/atlantic', outName), data);
 console.log(`public/atlantic/${outName} listo`);
