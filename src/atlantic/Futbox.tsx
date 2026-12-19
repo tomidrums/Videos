@@ -27,7 +27,7 @@ const LINES: Line[] = [
     {start: 0.14, end: 1.36, words: ['Y', 'un', 'spawn*', 'con', 'tiendas,*']},
     {start: 1.59, end: 3.1, words: ['intercambios*', 'y', 'recompensas.*']},
   ]},
-  {id: 'g04', at: 12.2, phrases: [{start: 0, end: 0.98, words: ['Abrimos', 'muy', 'pronto.*']}]},
+  {id: 'g07', at: 12.2, phrases: [{start: 0, end: 0.9, words: ['¡Y', 'ya', 'está', 'abierto!*|7']}]},
   {id: '07_ip', at: 13.55, phrases: [
     {start: 0, end: 0.85, words: ['Entrá', 'con', 'la', 'IP:*|4']},
     {start: 0.9, end: 2.61, words: ['atlanticpvp.club*|10']},
@@ -186,6 +186,34 @@ const HiddenKit: React.FC = () => {
   );
 };
 
+/** Cartel grande "¡YA ABIERTO!". */
+const OpenNow: React.FC = () => {
+  const frame = useCurrentFrame();
+  const p = pop(frame, 3, FPS, 9);
+  const glow = 0.6 + Math.sin(frame / 3) * 0.4;
+  return (
+    <div style={{position: 'absolute', top: 560, width: '100%', display: 'flex', justifyContent: 'center'}}>
+      <div
+        style={{
+          transform: `scale(${p}) rotate(${-4 + (1 - p) * -10}deg)`,
+          padding: '18px 54px',
+          borderRadius: 24,
+          background: '#22c55e',
+          border: '7px solid #fff',
+          boxShadow: `0 14px 0 rgba(0,0,0,0.5), 0 0 ${60 * glow}px rgba(34,197,94,0.9)`,
+          fontFamily: "'Anton'",
+          fontSize: 120,
+          letterSpacing: 4,
+          color: '#fff',
+          textShadow: '5px 5px 0 rgba(0,0,0,0.45)',
+        }}
+      >
+        ¡YA ABIERTO!
+      </div>
+    </div>
+  );
+};
+
 export const AtlanticFutbox: React.FC<{music?: boolean}> = ({music = true}) => (
   <VoiceProvider words={WORDS}>
     <AbsoluteFill style={{background: '#000'}}>
@@ -200,6 +228,9 @@ export const AtlanticFutbox: React.FC<{music?: boolean}> = ({music = true}) => (
       </Sequence>
       <Sequence from={Math.round(13.5 * FPS)}>
         <IPBanner />
+      </Sequence>
+      <Sequence from={Math.round(12.1 * FPS)} durationInFrames={Math.round(13.5 * FPS) - Math.round(12.1 * FPS)}>
+        <OpenNow />
       </Sequence>
       <Sequence from={Math.round(16.4 * FPS)}>
         <HiddenKit />
