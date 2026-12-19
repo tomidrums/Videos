@@ -32,9 +32,9 @@ const LINES: Line[] = [
     {start: 0, end: 0.85, words: ['Entrá', 'con', 'la', 'IP:*|4']},
     {start: 0.9, end: 2.61, words: ['atlanticpvp.club*|10']},
   ]},
-  {id: 'g05', at: 16.5, phrases: [
-    {start: 0.14, end: 0.95, words: ['¿De', 'qué', 'país*', 'sos?*']},
-    {start: 1.21, end: 1.71, words: ['Comentalo.*']},
+  {id: 'g06', at: 16.45, phrases: [
+    {start: 0.1, end: 1.74, words: ['Y', 'dejamos', 'un', 'kit*', 'oculto*', 'en', 'el', 'mapa.*']},
+    {start: 2.08, end: 3.03, words: ['¿Quién', 'lo', 'encuentra', 'primero?*']},
   ]},
 ];
 const WORDS = buildWords(LINES);
@@ -43,21 +43,23 @@ const WORDS = buildWords(LINES);
 type Cut = {from: number; to: number; src: number; rate: number; cx: [number, number]};
 const CUTS: Cut[] = [
   {from: 0, to: 2.05, src: 18.4, rate: 0.6, cx: [860, 1100]}, // copa con la pelota
-  {from: 2.05, to: 5.45, src: 4.4, rate: 1, cx: [640, 640]}, // vuela sobre la copa
+  // la grabación salta entre dos vistas en 3.8–5.8 s, 26.3–27.6 s y 34.4 s: esas partes no se usan
+  {from: 2.05, to: 5.45, src: 5.8, rate: 0.85, cx: [640, 640]}, // la copa desde arriba → Colombia
   {from: 5.45, to: 8.75, src: 10.0, rate: 2, cx: [600, 640]}, // banderas: Francia → Portugal
-  {from: 8.75, to: 9.85, src: 24.8, rate: 1.5, cx: [640, 640]}, // spawn
+  {from: 8.75, to: 9.85, src: 24.8, rate: 1.35, cx: [640, 640]}, // spawn
   {from: 9.85, to: 12.1, src: 28.3, rate: 1, cx: [620, 640]}, // intercambios
   {from: 12.1, to: 13.5, src: 33.0, rate: 1, cx: [640, 640]}, // la cancha
-  {from: 13.5, to: 16.4, src: 35.6, rate: 1, cx: [640, 640]}, // dueño caminando
-  {from: 16.4, to: 19.5, src: 1.2, rate: 0.75, cx: [660, 660]}, // tabla de países
+  {from: 13.5, to: 16.4, src: 35.85, rate: 0.9, cx: [640, 640]}, // dueño caminando
+  {from: 16.4, to: 18.2, src: 16.6, rate: 0.85, cx: [640, 640]}, // el estadio (kit oculto)
+  {from: 18.2, to: 20.3, src: 1.2, rate: 0.9, cx: [640, 640]}, // dueño: ¿quién lo encuentra?
 ];
-export const FUTBOX_FRAMES = Math.round(19.5 * FPS);
+export const FUTBOX_FRAMES = Math.round(20.3 * FPS);
 
 const SCALE = 1920 / 720;
 
 const Take: React.FC<{cut: Cut}> = ({cut}) => {
   const frame = useCurrentFrame();
-  const len = Math.round((cut.to - cut.from) * FPS);
+  const len = Math.round(cut.to * FPS) - Math.round(cut.from * FPS);
   const cx = interpolate(frame, [0, len], cut.cx, {extrapolateRight: 'clamp'});
   // golpe de zoom al cortar (sin destello) + leve acercamiento continuo
   const punch = cut.from === 0 ? 0 : interpolate(frame, [0, 7], [0.09, 0], {extrapolateRight: 'clamp'});
@@ -144,11 +146,50 @@ const IPBanner: React.FC = () => {
   );
 };
 
+/** Cofre pixelado con signo de pregunta: "kit oculto". */
+const CHEST = [
+  '..bbbbbbbbbb..',
+  '.bwwwwwwwwwwb.',
+  'bwwwwwwwwwwwwb',
+  'bbbbbbbbbbbbbb',
+  'bwwwwwyywwwwwb',
+  'bwwwwwyywwwwwb',
+  'bwwwwwwwwwwwwb',
+  'bwwwwwwwwwwwwb',
+  'bbbbbbbbbbbbbb',
+];
+const CHEST_COLORS: Record<string, string> = {b: '#3b2208', w: '#a8692a', y: '#f6c453'};
+
+const HiddenKit: React.FC = () => {
+  const frame = useCurrentFrame();
+  const p = pop(frame, 0, FPS, 9);
+  const bob = Math.sin(frame / 5) * 10;
+  const q = pop(frame, 8, FPS, 8);
+  const px = 16;
+  return (
+    <div style={{position: 'absolute', top: 560, width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26, transform: `scale(${p})`}}>
+      <div style={{position: 'relative', transform: `translateY(${bob}px) rotate(${Math.sin(frame / 7) * 4}deg)`, filter: 'drop-shadow(0 14px 0 rgba(0,0,0,0.5))'}}>
+        {CHEST.map((row, y) => (
+          <div key={y} style={{display: 'flex'}}>
+            {row.split('').map((ch, x) => (
+              <div key={x} style={{width: px, height: px, background: ch === '.' ? 'transparent' : CHEST_COLORS[ch]}} />
+            ))}
+          </div>
+        ))}
+        <div style={{position: 'absolute', top: -120, left: '50%', transform: `translateX(-50%) scale(${q})`, fontFamily: "'Anton'", fontSize: 130, color: c.gold, WebkitTextStroke: '10px #000', paintOrder: 'stroke fill'}}>?</div>
+      </div>
+      <div style={{padding: '12px 38px', borderRadius: 18, background: c.gold, border: '5px solid #000', fontFamily: "'Anton'", fontSize: 72, letterSpacing: 3, color: '#1b1200'}}>
+        KIT OCULTO
+      </div>
+    </div>
+  );
+};
+
 export const AtlanticFutbox: React.FC<{music?: boolean}> = ({music = true}) => (
   <VoiceProvider words={WORDS}>
     <AbsoluteFill style={{background: '#000'}}>
       {CUTS.map((cut) => (
-        <Sequence key={cut.from} from={Math.round(cut.from * FPS)} durationInFrames={Math.round((cut.to - cut.from) * FPS)}>
+        <Sequence key={cut.from} from={Math.round(cut.from * FPS)} durationInFrames={Math.round(cut.to * FPS) - Math.round(cut.from * FPS)}>
           <Take cut={cut} />
         </Sequence>
       ))}
@@ -158,6 +199,9 @@ export const AtlanticFutbox: React.FC<{music?: boolean}> = ({music = true}) => (
       </Sequence>
       <Sequence from={Math.round(13.5 * FPS)}>
         <IPBanner />
+      </Sequence>
+      <Sequence from={Math.round(16.4 * FPS)}>
+        <HiddenKit />
       </Sequence>
       <BigWord />
       {LINES.map((l) => (
