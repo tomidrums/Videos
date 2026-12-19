@@ -1,24 +1,110 @@
 [
- ["01_hook", "De los creadores de SkylexMC... llega algo nuevo."],
- ["02_logo", "Esto es Atlantic PvP. Un servidor nuevo, que abre muy pronto."],
- ["03_modo", "Y llega con una modalidad que nadie se espera..."],
- ["04_box", "¡BoxPvP Fútbol!"],
- ["05_estadio", "Un estadio mundialista entero, convertido en BoxPvP."],
- ["06_staff", "Además, estamos buscando staff: mods, helpers y builders. Mandá tu postulación en nuestro Discord."],
- ["07_ip", "Entrá con la IP: Atlantic PvP punto club."],
- ["08_fin", "¡Te esperamos!"],
- ["c01_hook", "¿Fútbol... adentro de Minecraft?"],
- ["c02_creadores", "De los creadores de SkylexMC."],
- ["s01_hook", "¿Querés ser parte del staff de Atlantic PvP?"],
- ["s02_staff", "Estamos buscando staff: mods, helpers y builders. Mandá tu postulación en nuestro Discord."],
- ["t01", "Hicimos un estadio del Mundial adentro de Minecraft."],
- ["t02", "Con la copa gigante en el centro,"],
- ["t03", "tribunas llenas de hinchas,"],
- ["t04", "y cuatro esquinas: oro, hierro, obsidiana y diamante."],
- ["t05", "Es el BoxPvP Fútbol de Atlantic PvP. ¿Qué le agregarías?"],
- ["p01", "¿Qué selección gana el Mundial en Minecraft?"],
- ["p02", "Argentina, España, Italia, Brasil..."],
- ["p03", "Comentá la tuya, y vení a defenderla en el BoxPvP Fútbol de Atlantic PvP."],
- ["a01", "Falta muy poco... para la apertura de Atlantic PvP."],
- ["a02", "¿Te sumás?"]
+  [
+    "01_hook",
+    "De los creadores de SkylexMC... llega algo nuevo."
+  ],
+  [
+    "02_logo",
+    "Esto es Atlantic PvP. Un servidor nuevo, que abre muy pronto."
+  ],
+  [
+    "03_modo",
+    "Y llega con una modalidad que nadie se espera..."
+  ],
+  [
+    "04_box",
+    "¡BoxPvP Fútbol!"
+  ],
+  [
+    "05_estadio",
+    "Un estadio mundialista entero, convertido en BoxPvP."
+  ],
+  [
+    "06_staff",
+    "Además, estamos buscando staff: mods, helpers y builders. Mandá tu postulación en nuestro Discord."
+  ],
+  [
+    "07_ip",
+    "Entrá con la IP: Atlantic PvP punto club."
+  ],
+  [
+    "08_fin",
+    "¡Te esperamos!"
+  ],
+  [
+    "c01_hook",
+    "¿Fútbol... adentro de Minecraft?"
+  ],
+  [
+    "c02_creadores",
+    "De los creadores de SkylexMC."
+  ],
+  [
+    "s01_hook",
+    "¿Querés ser parte del staff de Atlantic PvP?"
+  ],
+  [
+    "s02_staff",
+    "Estamos buscando staff: mods, helpers y builders. Mandá tu postulación en nuestro Discord."
+  ],
+  [
+    "t01",
+    "Hicimos un estadio del Mundial adentro de Minecraft."
+  ],
+  [
+    "t02",
+    "Con la copa gigante en el centro,"
+  ],
+  [
+    "t03",
+    "tribunas llenas de hinchas,"
+  ],
+  [
+    "t04",
+    "y cuatro esquinas: oro, hierro, obsidiana y diamante."
+  ],
+  [
+    "t05",
+    "Es el BoxPvP Fútbol de Atlantic PvP. ¿Qué le agregarías?"
+  ],
+  [
+    "p01",
+    "¿Qué selección gana el Mundial en Minecraft?"
+  ],
+  [
+    "p02",
+    "Argentina, España, Italia, Brasil..."
+  ],
+  [
+    "p03",
+    "Comentá la tuya, y vení a defenderla en el BoxPvP Fútbol de Atlantic PvP."
+  ],
+  [
+    "a01",
+    "Falta muy poco... para la apertura de Atlantic PvP."
+  ],
+  [
+    "a02",
+    "¿Te sumás?"
+  ],
+  [
+    "g01",
+    "Así es el nuevo BoxPvP Fútbol de Atlantic PvP."
+  ],
+  [
+    "g02",
+    "Un estadio mundialista, con las banderas de cada país."
+  ],
+  [
+    "g03",
+    "Y un spawn con tiendas, intercambios y recompensas."
+  ],
+  [
+    "g04",
+    "Abrimos muy pronto."
+  ],
+  [
+    "g05",
+    "¿De qué país sos? Comentalo."
+  ]
 ]
